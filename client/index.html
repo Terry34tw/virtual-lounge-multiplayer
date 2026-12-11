@@ -262,6 +262,9 @@ $('randomBtn').onclick = () => {
   picked.color = r(SKINS); picked.hair = r(HAIRS); picked.hairStyle = r(HAIRSTYLES)[0]; picked.shirt = r(SHIRTS); picked.shirtStyle = r(SHIRTSTYLES)[0]; picked.pants = r(PANTS); picked.accessory = r(ACCESSORIES)[0]; syncHat();
   refreshCreator(); showToast('已隨機換造型');
 };
+// 載入時就要把選角選項畫出來（之前漏了這兩行，選項會是空白的）
+renderPresetRow();
+refreshCreator();
 // ---------- 像素畫：低解析度離屏畫布再放大，imageSmoothing 關閉 ----------
 const LOW = { w: 400, h: 280 };
 const lowCv = document.createElement('canvas'); lowCv.width = LOW.w; lowCv.height = LOW.h;
@@ -345,6 +348,41 @@ function drawPreview() {
 }
 const EMOTE_LABEL = { wave: '揮手', dance: '跳舞', heart: '愛心', laugh: '大笑', clap: '拍手' };
 const EMOTE_ICON = { wave: '👋', dance: '💃', heart: '❤️', laugh: '😂', clap: '👏' };
+
+// ---------- 連線狀態（像素版重繪時遺漏宣告會導致整支程式在載入時就停住，務必保留） ----------
+let ws = null, myId = null, myName = '';
+const players = new Map();
+let bulletin = [];
+let tttState = { board: Array(9).fill(''), players: [], turn: 0, winner: null, over: false };
+let quizState = { active: false, question: null, options: [] };
+let beacon = null;
+const me = { x: 400, y: 300, dir: 'down', target: null };
+let lastMoveSent = 0, lastDir = 'down';
+let notes = [];
+const myRooms = new Map();
+let activeRoomId = null, pendingRoomId = null, selectedPlayerId = null, pendingInviteTarget = null;
+
+function renderRooms() {
+  const tabs = $('roomTabs'); if (!tabs) return;
+  tabs.innerHTML = '';
+  $('roomCount').textContent = myRooms.size ? `（${myRooms.size} 間）` : '';
+  $('roomEmpty').style.display = myRooms.size ? 'none' : 'block';
+  $('roomBody').style.display = myRooms.size && activeRoomId ? 'block' : 'none';
+  myRooms.forEach(r => {
+    const b = document.createElement('button'); b.type = 'button'; b.textContent = r.name; b.className = r.id === activeRoomId ? 'sel' : '';
+    b.style.background = r.id === activeRoomId ? '#d97706' : '#fdf3e3'; b.style.color = r.id === activeRoomId ? '#fff' : '#333';
+    b.onclick = () => { activeRoomId = r.id; renderRooms(); };
+    tabs.appendChild(b);
+  });
+  const r = activeRoomId ? myRooms.get(activeRoomId) : null;
+  if (r) {
+    $('roomMembers').textContent = (r.members || []).map(id => (players.get(id) || {}).name || id).join('、');
+    const log = $('roomLog'); log.innerHTML = '';
+    (r.msgs || []).forEach(m => { const d = document.createElement('div'); d.textContent = `${m.name}：${m.text}`; log.appendChild(d); });
+    log.scrollTop = log.scrollHeight;
+  }
+}
+function openRoomModal() { renderRooms(); openModal('roomModal'); }
 
 function connect() {
   const proto = location.protocol === 'https:' ? 'wss:' : 'ws:';
