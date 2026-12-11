@@ -8,14 +8,15 @@
   * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
   html, body { height: 100%; }
   body { margin: 0; font-family: -apple-system, "PingFang TC", "Microsoft JhengHei", sans-serif; background: #2b2118; color: #333; overflow: hidden; }
-  #app { height: 100dvh; max-width: 960px; margin: 0 auto; padding: calc(8px + env(safe-area-inset-top)) calc(8px + env(safe-area-inset-right)) calc(8px + env(safe-area-inset-bottom)) calc(8px + env(safe-area-inset-left)); display: flex; flex-direction: column; }
+  #app { height: 100dvh; min-height: 0; max-width: 960px; margin: 0 auto; padding: calc(8px + env(safe-area-inset-top)) calc(8px + env(safe-area-inset-right)) calc(8px + env(safe-area-inset-bottom)) calc(8px + env(safe-area-inset-left)); display: flex; flex-direction: column; }
   h1 { color: #fff; text-align: center; margin: 4px 0 8px; font-size: 20px; }
   .card { background: #fff8ee; border-radius: 12px; padding: 16px; box-shadow: 0 4px 16px rgba(0,0,0,.3); }
   button { min-height: 44px; min-width: 44px; font-size: 16px; padding: 10px 14px; border-radius: 10px; border: 1px solid #ccc; background: #4a90d9; color: #fff; cursor: pointer; }
   button:hover { opacity: .9; } button:disabled { background: #aaa; cursor: not-allowed; }
   select, input[type=text], textarea { font-size: 16px; padding: 10px; border-radius: 8px; border: 1px solid #ccc; }
   /* 登入畫面（可捲動） */
-  #login { text-align: center; overflow-y: auto; flex: 1; }
+  #login { text-align: center; overflow-y: auto; flex: 1; min-height: 0; -webkit-overflow-scrolling: touch; touch-action: pan-y; overscroll-behavior: contain; }
+  .enterBar { position: sticky; bottom: 0; background: #fff8ee; padding: 10px 0 6px; margin-top: 12px; border-top: 1px solid #eee; }
   #login label { display: block; margin: 12px 0 4px; font-weight: bold; }
   #login input[type=text] { width: min(280px, 90%); text-align: center; }
   .swatches { display: flex; gap: 8px; justify-content: center; flex-wrap: wrap; }
@@ -68,6 +69,9 @@
   @media (max-width: 640px) {
     h1 { font-size: 17px; } #topbar .lbl { display: none; } #topbar button { font-size: 20px; padding: 8px; }
     #topbar .info { font-size: 13px; } #chatLog { height: 72px; } .hint { display: none; }
+    #preview { width: 84px; height: auto; }
+    #login label { margin: 8px 0 3px; }
+    .card { padding: 12px; }
   }
   @media (min-width: 641px) { .modal { align-items: center; } }
 </style>
@@ -78,6 +82,7 @@
   <div id="login" class="card">
     <h2>建立你的角色</h2>
     <canvas id="preview" width="120" height="150"></canvas>
+    <p style="color:#e67e22;font-weight:bold;font-size:14px;margin:6px 0 0">↓ 往下滑，選膚色、髮型、上衣和配件 ↓</p>
     <label>名字</label>
     <input id="nameInput" type="text" maxlength="12" placeholder="例如：阿慕" value="訪客">
     <label>膚色（6 種）</label><div class="swatches" id="skinSw"></div>
@@ -89,8 +94,11 @@
     <label>配件</label><div class="optRow" id="accRow"></div>
     <label>快速造型</label>
     <div class="presetRow" id="presetRow"></div>
-    <br><button id="randomBtn">🎲 隨機造型</button>
-    <br><button id="enterBtn">進入交誼廳</button>
+    <p style="color:#e67e22;font-weight:bold;font-size:14px;margin:10px 0 0">↓ 往下滑，還有髮型、上衣、配件和快速造型 ↓</p>
+    <div class="enterBar">
+      <button id="randomBtn">🎲 隨機造型</button>
+      <button id="enterBtn">進入交誼廳</button>
+    </div>
     <p style="color:#888;font-size:13px">手機：左下搖桿移動，靠近物件會出現橘色「互動」按鈕；<br>點一下其他玩家可以打招呼、送愛心。電腦：WASD / 方向鍵移動，按 E 互動。</p>
   </div>
 
