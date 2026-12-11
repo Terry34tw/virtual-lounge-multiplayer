@@ -1,0 +1,9 @@
+FROM node:20-alpine
+WORKDIR /app
+COPY server/package.json ./server/package.json
+RUN npm install --prefix server --omit=dev
+COPY server/server.js ./server/server.js
+COPY client ./client
+ENV PORT=3000
+EXPOSE 3000
+CMD ["node", "server/server.js"]
