@@ -40,6 +40,23 @@ function tttCheckWin(b) {
   return null;
 }
 
+// ---------- 私人聊天室（最多 4 人） ----------
+const rooms = new Map(); // id -> {id, name, creatorId, members:Set}
+let nextRoomId = 1;
+function roomPublic(r) { return { id: r.id, name: r.name, creatorId: r.creatorId, members: [...r.members] }; }
+function sendTo(p, msg) { if (p && p.ws.readyState === WebSocket.OPEN) p.ws.send(JSON.stringify(msg)); }
+function broadcastRoom(r, msg, except) {
+  for (const id of r.members) { if (except && id === except) continue; sendTo(players.get(id), msg); }
+}
+function leaveAllRooms(p, notify = true) {
+  for (const r of [...rooms.values()]) {
+    if (!r.members.has(p.id)) continue;
+    r.members.delete(p.id);
+    if (notify) broadcastRoom(r, { type: 'room_left', roomId: r.id, id: p.id, name: p.name, members: [...r.members] });
+    if (r.members.size === 0) rooms.delete(r.id);
+  }
+}
+
 const QUIZ_QUESTIONS = [
   { q: '台灣的首都是哪裡？', options: ['台北', '台中', '高雄', '台南'], answer: 0 },
   { q: '一年有幾個月？', options: ['10', '11', '12', '13'], answer: 2 },
@@ -56,8 +73,17 @@ function quizPublic() {
 // ---------- 玩家 ----------
 const players = new Map(); // id -> player
 let nextId = 1;
+const ALLOWED = {
+  hairStyle: ['short', 'bob', 'long', 'bun', 'ponytail', 'curly'],
+  shirtStyle: ['tee', 'polo', 'hoodie'],
+  accessory: ['none', 'glasses', 'earrings', 'cap', 'beanie', 'headband'],
+  pants: ['#2c3e50', '#5d6d7e', '#7a4a21', '#8e44ad', '#c0392b', '#27ae60'],
+};
+const pickAllowed = (v, list, fallback) => (typeof v === 'string' && list.includes(v) ? v : fallback);
 function publicPlayer(p) {
-  return { id: p.id, name: p.name, color: p.color, hair: p.hair, shirt: p.shirt, hat: p.hat, x: p.x, y: p.y, dir: p.dir, score: p.score };
+  return { id: p.id, name: p.name, color: p.color, hair: p.hair, shirt: p.shirt, hat: p.hat,
+    hairStyle: p.hairStyle, shirtStyle: p.shirtStyle, accessory: p.accessory, pants: p.pants,
+    x: p.x, y: p.y, dir: p.dir, score: p.score };
 }
 function allPlayers() { return [...players.values()].map(publicPlayer); }
 function broadcast(msg, except) {
@@ -113,6 +139,11 @@ wss.on('connection', (ws) => {
           hair: String(msg.hair || '#3b2f2f'),
           shirt: String(msg.shirt || '#4a90d9'),
           hat: String(msg.hat || 'none'),
+          // 新版選角欄位（舊客戶端沒有這些欄位時用預設值，舊客戶端收到新欄位會直接忽略）
+          hairStyle: pickAllowed(msg.hairStyle, ALLOWED.hairStyle, 'short'),
+          shirtStyle: pickAllowed(msg.shirtStyle, ALLOWED.shirtStyle, 'tee'),
+          accessory: pickAllowed(msg.accessory, ALLOWED.accessory, 'none'),
+          pants: pickAllowed(msg.pants, ALLOWED.pants, '#2c3e50'),
           x: clamp(360 + Math.random() * 80, 40, WORLD.w - 40),
           y: clamp(260 + Math.random() * 60, 90, WORLD.h - 40),
           dir: 'down', score: 0, lastMegaphone: 0,
@@ -152,6 +183,80 @@ wss.on('connection', (ws) => {
       case 'help': {
         const near = nearestOther(me);
         broadcast({ type: 'help', fromId: me.id, fromName: me.name, x: me.x, y: me.y, nearestId: near ? near.id : null, nearestName: near ? near.name : null });
+        break;
+      }
+      case 'emote': {
+        const EMOTES = { wave: '👋', dance: '💃', heart: '❤️', laugh: '😂', clap: '👏' };
+        if (!EMOTES[msg.emote]) return;
+        broadcast({ type: 'emote', id: me.id, name: me.name, emote: msg.emote, icon: EMOTES[msg.emote], x: me.x, y: me.y });
+        break;
+      }
+      case 'social': {
+        const ACTIONS = { greet: '👋 打招呼', heart: '❤️ 送愛心', gift: '🎁 送禮物', dance: '💃 邀請跳舞' };
+        if (!ACTIONS[msg.action]) return;
+        const target = players.get(String(msg.targetId || ''));
+        broadcast({ type: 'social', fromId: me.id, fromName: me.name, targetId: target ? target.id : null, targetName: target ? target.name : null, action: msg.action, label: ACTIONS[msg.action] });
+        break;
+      }
+      case 'snack': {
+        const SNACKS = { cookie: '🍪 餅乾', drink: '🥤 飲料', popcorn: '🍿 爆米花' };
+        if (!SNACKS[msg.snack]) return;
+        broadcast({ type: 'snack', id: me.id, name: me.name, snack: msg.snack, label: SNACKS[msg.snack], share: !!msg.share, x: me.x, y: me.y });
+        break;
+      }
+      case 'photo': {
+        broadcast({ type: 'photo', id: me.id, name: me.name, x: me.x, y: me.y });
+        break;
+      }
+      case 'room_create': {
+        const name = String(msg.name || '').trim().slice(0, 20) || `${me.name} 的聊天室`;
+        const id = 'r' + (nextRoomId++);
+        const room = { id, name, creatorId: me.id, members: new Set([me.id]) };
+        rooms.set(id, room);
+        sendTo(me, { type: 'room_created', room: roomPublic(room) });
+        break;
+      }
+      case 'room_invite': {
+        const room = rooms.get(String(msg.roomId || ''));
+        if (!room) { sendTo(me, { type: 'error', message: '找不到這個聊天室' }); return; }
+        if (!room.members.has(me.id)) { sendTo(me, { type: 'error', message: '你不是這個聊天室的成員' }); return; }
+        if (room.members.size >= 4) { sendTo(me, { type: 'error', message: '聊天室已滿，最多 4 人' }); return; }
+        const target = players.get(String(msg.targetId || ''));
+        if (!target) { sendTo(me, { type: 'error', message: '找不到要邀請的玩家' }); return; }
+        if (room.members.has(target.id)) { sendTo(me, { type: 'error', message: target.name + ' 已經在聊天室裡了' }); return; }
+        sendTo(target, { type: 'room_invite', roomId: room.id, roomName: room.name, fromId: me.id, fromName: me.name });
+        break;
+      }
+      case 'room_join': {
+        const room = rooms.get(String(msg.roomId || ''));
+        if (!room) { sendTo(me, { type: 'error', message: '找不到這個聊天室，聊天室可能已關閉' }); return; }
+        if (room.members.has(me.id)) { sendTo(me, { type: 'room_created', room: roomPublic(room) }); return; }
+        if (room.members.size >= 4) { sendTo(me, { type: 'error', message: '聊天室已滿，最多 4 人' }); return; }
+        room.members.add(me.id);
+        sendTo(me, { type: 'room_created', room: roomPublic(room) });
+        broadcastRoom(room, { type: 'room_joined', roomId: room.id, id: me.id, name: me.name, members: [...room.members] }, me.id);
+        break;
+      }
+      case 'room_decline': {
+        const room = rooms.get(String(msg.roomId || ''));
+        if (room) sendTo(players.get(room.creatorId), { type: 'room_declined', roomId: room.id, roomName: room.name, id: me.id, name: me.name });
+        break;
+      }
+      case 'room_leave': {
+        const room = rooms.get(String(msg.roomId || ''));
+        if (!room || !room.members.has(me.id)) return;
+        room.members.delete(me.id);
+        sendTo(me, { type: 'room_left', roomId: room.id, id: me.id, name: me.name, members: [...room.members] });
+        broadcastRoom(room, { type: 'room_left', roomId: room.id, id: me.id, name: me.name, members: [...room.members] });
+        if (room.members.size === 0) { rooms.delete(room.id); }
+        break;
+      }
+      case 'room_chat': {
+        const room = rooms.get(String(msg.roomId || ''));
+        if (!room || !room.members.has(me.id)) { sendTo(me, { type: 'error', message: '你不在這個聊天室裡' }); return; }
+        const text = String(msg.text || '').trim().slice(0, 100);
+        if (!text) return;
+        broadcastRoom(room, { type: 'room_chat', roomId: room.id, id: me.id, name: me.name, text });
         break;
       }
       case 'bulletin_post': {
@@ -222,6 +327,7 @@ wss.on('connection', (ws) => {
 
   ws.on('close', () => {
     if (!me) return;
+    leaveAllRooms(me);
     players.delete(me.id);
     // 若離開者正在下井字棋，清空棋局避免卡住
     if (ttt.players.includes(me.id)) ttt = { board: Array(9).fill(''), players: [], turn: 0, winner: null, over: false };

@@ -5,9 +5,12 @@
 
 ## 功能
 
-- **登入選角**：輸入名字，選膚色、髮色、上衣、帽子／髮型，即時預覽角色。
-- **2D 交誼廳**：俯視木地板，含休息區、中央廣場、遊戲區、服務台、北牆公布欄。
-- **即時移動**：WASD／方向鍵、點地面移動、手機虛擬搖桿；所有真人玩家的位置會即時同步，頭上有名字和分數。
+- **登入選角**：輸入名字，選 6 種膚色、8 種髮色、6 種髮型（短髮／鮑伯／長髮／丸子頭／馬尾／捲髮）、8 種上衣顏色、3 種上衣款式（T恤／POLO衫／連帽衫）、6 種褲色、6 種配件（眼鏡／耳環／鴨舌帽／毛帽／髮帶），即時預覽角色；另有 6 個命名快速造型與 🎲 隨機造型。
+- **手機優先**：畫布填滿手機螢幕（直式也適用）、頂部按鈕改為大圖示、聊天可收合為底部面板、所有按鈕至少 44px、支援安全區、不會左右捲動；電腦版照常可用。
+- **即時移動**：WASD／方向鍵、點地面移動、手機虛擬搖桿（已平滑化）；本機預測＋遠端玩家插值平滑移動，移動中每 30ms 同步、方向改變立刻同步，速度略提升至 210。
+- **互動不用 E**：靠近區域或玩家時，右下角出現大橘色「互動」按鈕；點一下其他玩家可開啟互動選單（打招呼／送愛心／送禮物／邀請跳舞）。電腦仍可按 E。
+- **表情與新區域**：底部表情列 👋揮手 💃跳舞 ❤️愛心 😂大笑 👏拍手，表情會顯示在頭上 3 秒並寫入聊天；舞池（跳舞＋音符粒子）、點心吧（拿餅乾／飲料／爆米花、可分享）、拍照點（附近玩家一起擺姿勢 📸）。
+- **私人聊天室（最多 4 人）**：靠近或點一下其他玩家，選「🔒 開聊天室 / 邀請聊天」即可開房並邀請對方；被邀請的人會看到接受／婉拒提示。聊天室是獨立視窗（頂部 🔒 私聊室按鈕可開啟），有成員列表、只給成員看的訊息、離開按鈕；人數上限 4 人（開房者＋3 人），滿了會顯示「聊天室已滿，最多 4 人」；沒人時聊天室自動關閉。
 - **聊天**：下方聊天列是全場聊天；220px 內的玩家會在頭上看到對話泡泡。
 - **公布欄**：靠近北牆公布欄按 E 開啟，可看 4 則預設公告，任何人都能張貼新公告，公告存在伺服器 `server/data.json`，重開伺服器也不會消失。
 - **大聲公**：上方「📣 大聲公」按鈕或靠近服務台按 E，全場顯示紅色橫幅，冷卻 20 秒（伺服器強制執行）。
@@ -97,8 +100,17 @@ fly open
 
 | type | 說明 |
 | --- | --- |
-| `join` | `{ name, color, hair, shirt, hat }` |
-| `move` | `{ x, y, dir }`，客戶端節流約 50ms |
+| `join` | `{ name, color, hair, shirt, hat, hairStyle, shirtStyle, accessory, pants }`（新欄位有預設值，舊客戶端可省略） |
+| `move` | `{ x, y, dir }`，移動中約 30ms 送一次，方向改變立刻送 |
+| `emote` | `{ emote: wave/dance/heart/laugh/clap }` |
+| `social` | `{ action: greet/heart/gift/dance, targetId }` |
+| `snack` | `{ snack: cookie/drink/popcorn, share: true/false }` |
+| `photo` | 無其他欄位 |
+| `room_create` | `{ name }`，開房者自動成為成員 |
+| `room_invite` | `{ roomId, targetId }`，被邀請者收到 `room_invite` |
+| `room_join` / `room_decline` | 接受／婉拒邀請；滿 4 人時加入會被拒絕 |
+| `room_chat` | `{ roomId, text }`，只廣播給該房成員 |
+| `room_leave` | `{ roomId }`，房間沒人時自動關閉 |
 | `chat` | `{ text }` |
 | `megaphone` | `{ text }`，20 秒冷卻 |
 | `help` | 無其他欄位 |
@@ -106,7 +118,7 @@ fly open
 | `ttt_join` / `ttt_move` / `ttt_reset` | 井字棋，`ttt_move` 帶 `{ index }` |
 | `quiz_start` / `quiz_answer` | 問答，`quiz_answer` 帶 `{ choice }` |
 
-伺服器 → 客戶端：`welcome`、`player_joined`、`player_left`、`player_moved`、`chat`、`megaphone`、`help`、`bulletin_new`、`ttt`、`quiz`、`quiz_result`、`scores`、`error`。
+伺服器 → 客戶端：`welcome`、`player_joined`、`player_left`、`player_moved`、`chat`、`megaphone`、`help`、`bulletin_new`、`ttt`、`quiz`、`quiz_result`、`scores`、`emote`、`social`、`snack`、`photo`、`room_created`、`room_invite`、`room_joined`、`room_left`、`room_chat`、`room_declined`、`error`。
 
 ## 常見問題
 
