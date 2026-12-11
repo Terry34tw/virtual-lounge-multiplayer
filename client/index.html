@@ -9,10 +9,10 @@
   html, body { height: 100%; }
   body { margin: 0; font-family: -apple-system, "PingFang TC", "Microsoft JhengHei", "Noto Sans TC", sans-serif; background: #241a12; color: #3a2a1a; overflow: hidden; }
   #app { height: 100dvh; min-height: 0; max-width: 960px; margin: 0 auto; padding: calc(8px + env(safe-area-inset-top)) calc(8px + env(safe-area-inset-right)) calc(8px + env(safe-area-inset-bottom)) calc(8px + env(safe-area-inset-left)); display: flex; flex-direction: column; }
-  h1 { color: #ffd98a; text-align: center; margin: 4px 0 8px; font-size: 20px; letter-spacing: 1px; text-shadow: 2px 2px 0 #3a2a1a, 4px 4px 0 rgba(0,0,0,.35); }
+  h1 { color: #f7ead0; text-align: center; margin: 4px 0 8px; font-size: 20px; letter-spacing: 1px; text-shadow: 2px 2px 0 #3a2a1a, 4px 4px 0 rgba(0,0,0,.35); }
   h2 { color: #6b4423; }
   .card { background: #f7e8c9; border: 3px solid #3a2a1a; border-radius: 4px; padding: 16px; box-shadow: 0 4px 0 #3a2a1a, 0 8px 16px rgba(0,0,0,.4); }
-  button { min-height: 44px; min-width: 44px; font-size: 16px; font-weight: bold; padding: 10px 14px; border-radius: 4px; border: 3px solid #3a2a1a; background: #2f7f7a; color: #fff; cursor: pointer; box-shadow: 0 3px 0 #3a2a1a; text-shadow: 1px 1px 0 rgba(0,0,0,.4); }
+  button { min-height: 44px; min-width: 44px; font-size: 16px; font-weight: bold; padding: 10px 14px; border-radius: 4px; border: 3px solid #3a2a1a; background: #c47a4a; color: #fff; cursor: pointer; box-shadow: 0 3px 0 #3a2a1a; text-shadow: 1px 1px 0 rgba(0,0,0,.4); }
   button:hover { opacity: .92; } button:active { transform: translateY(2px); box-shadow: 0 1px 0 #3a2a1a; } button:disabled { background: #a89a80; cursor: not-allowed; }
   select, input[type=text], textarea { font-size: 16px; padding: 10px; border-radius: 4px; border: 3px solid #3a2a1a; background: #fffdf5; color: #3a2a1a; }
   /* 登入畫面（可捲動） */
@@ -23,32 +23,32 @@
   #preview { image-rendering: pixelated; background: #e8dcc3; border: 3px solid #3a2a1a; box-shadow: 0 3px 0 #3a2a1a; }
   .swatches { display: flex; gap: 8px; justify-content: center; flex-wrap: wrap; }
   .swatch { width: 44px; height: 44px; border-radius: 2px; border: 3px solid #3a2a1a; cursor: pointer; box-shadow: 0 2px 0 #3a2a1a; }
-  .swatch.sel { outline: 3px solid #e67e22; outline-offset: 2px; }
+  .swatch.sel { outline: 3px solid #c47a4a; outline-offset: 2px; }
   .optRow { display: flex; gap: 8px; justify-content: center; flex-wrap: wrap; }
   .optRow button { background: #fffdf5; color: #3a2a1a; text-shadow: none; }
-  .optRow button.sel { background: #d97706; color: #fff; border-color: #3a2a1a; }
+  .optRow button.sel { background: #c47a4a; color: #fff; border-color: #3a2a1a; }
   .presetRow { display: flex; gap: 8px; justify-content: center; flex-wrap: wrap; }
-  .presetRow button { background: #7c5a9e; }
-  #randomBtn { background: #2f7f3a; }
-  #enterBtn { background: #d97706; font-size: 18px; padding: 12px 28px; margin-top: 16px; width: min(320px, 90%); }
+  .presetRow button { background: #7a9a7a; }
+  #randomBtn { background: #7a9a7a; }
+  #enterBtn { background: #c47a4a; font-size: 18px; padding: 12px 28px; margin-top: 16px; width: min(320px, 90%); }
   /* 遊戲區：手機全螢幕 */
   #game { display: none; flex: 1; flex-direction: column; min-height: 0; }
   #game.on { display: flex; }
   #topbar { display: flex; gap: 6px; align-items: center; margin-bottom: 8px; flex-wrap: wrap; }
-  #topbar .info { color: #ffd98a; font-weight: bold; margin-right: auto; font-size: 14px; text-shadow: 1px 1px 0 #3a2a1a; }
+  #topbar .info { color: #f7ead0; font-weight: bold; margin-right: auto; font-size: 14px; text-shadow: 1px 1px 0 #3a2a1a; }
   #topbar button { padding: 8px 10px; font-size: 15px; min-height: 44px; }
-  #megaBtn { background: #b3402e; } #helpBtn { background: #2f7f3a; } #chatToggle { background: #5d6d7e; }
+  #megaBtn { background: #b3402e; } #helpBtn { background: #7a9a7a; } #chatToggle { background: #7a9a7a; }
   #banner { display: none; background: #b3402e; color: #fff; font-weight: bold; text-align: center; padding: 10px; border-radius: 4px; border: 3px solid #3a2a1a; box-shadow: 0 3px 0 #3a2a1a; margin-bottom: 8px; }
-  #banner.help { background: #2f7f3a; }
+  #banner.help { background: #7a9a7a; }
   #canvasWrap { position: relative; flex: 1; min-height: 0; border-radius: 4px; overflow: hidden; border: 3px solid #3a2a1a; box-shadow: 0 4px 0 #3a2a1a; }
   canvas { width: 100%; height: 100%; display: block; background: #a06a35; touch-action: none; image-rendering: pixelated; }
   #prompt { position: absolute; left: 50%; top: 10px; transform: translateX(-50%); background: #fffdf5; color: #3a2a1a; padding: 8px 14px; border-radius: 4px; border: 3px solid #3a2a1a; box-shadow: 0 3px 0 #3a2a1a; display: none; white-space: nowrap; font-size: 14px; font-weight: bold; z-index: 3; }
-  #interactBtn { position: absolute; right: 14px; bottom: 150px; width: 72px; height: 72px; border-radius: 4px; background: #d97706; color: #fff; font-size: 15px; font-weight: bold; line-height: 1.2; border: 3px solid #3a2a1a; box-shadow: 0 4px 0 #3a2a1a; display: none; z-index: 4; padding: 6px; }
+  #interactBtn { position: absolute; right: 14px; bottom: 150px; width: 72px; height: 72px; border-radius: 4px; background: #c47a4a; color: #fff; font-size: 15px; font-weight: bold; line-height: 1.2; border: 3px solid #3a2a1a; box-shadow: 0 4px 0 #3a2a1a; display: none; z-index: 4; padding: 6px; }
   #joystick { position: absolute; left: 14px; bottom: 14px; width: 120px; height: 120px; border-radius: 4px; background: rgba(255,253,245,.25); border: 3px solid rgba(58,42,26,.8); display: none; z-index: 3; touch-action: none; }
   #stick { position: absolute; left: 40px; top: 40px; width: 40px; height: 40px; border-radius: 4px; background: rgba(255,253,245,.9); border: 3px solid #3a2a1a; }
   #emoteBar { display: flex; gap: 6px; margin-top: 8px; justify-content: center; flex-wrap: wrap; }
-  #emoteBar button { background: #f7e8c9; color: #333; font-size: 22px; min-width: 52px; min-height: 48px; padding: 6px; text-shadow: none; }
-  .hint { color: #ffd98a; text-align: center; font-size: 12px; margin: 6px 0 0; opacity: .9; }
+  #emoteBar button { background: #f7e8c9; color: #3a2a1a; font-size: 22px; min-width: 52px; min-height: 48px; padding: 6px; text-shadow: none; }
+  .hint { color: #f7ead0; text-align: center; font-size: 12px; margin: 6px 0 0; opacity: .9; }
   #chatPanel { margin-top: 8px; }
   #chatPanel.collapsed #chatLog, #chatPanel.collapsed #chatRow { display: none; }
   #chatLog { height: 84px; overflow-y: auto; background: #fffdf5; border: 3px solid #3a2a1a; border-radius: 4px; padding: 8px; font-size: 14px; }
@@ -60,13 +60,13 @@
   .modal .box { background: #f7e8c9; border: 3px solid #3a2a1a; border-radius: 4px; box-shadow: 0 4px 0 #3a2a1a; padding: 16px; padding-bottom: calc(16px + env(safe-area-inset-bottom)); max-width: 520px; width: 100%; max-height: 85dvh; overflow-y: auto; }
   .modal h2 { margin-top: 0; }
   .closeBtn { background: #8a7a63; float: right; }
-  .ann { border: 3px solid #3a2a1a; border-left: 6px solid #d97706; padding: 8px 10px; margin: 8px 0; border-radius: 4px; background: #fffdf5; }
+  .ann { border: 3px solid #3a2a1a; border-left: 6px solid #c47a4a; padding: 8px 10px; margin: 8px 0; border-radius: 4px; background: #fffdf5; }
   .ann b { display: block; } .ann small { color: #8a7a63; }
   #tttGrid { display: grid; grid-template-columns: repeat(3, 80px); gap: 6px; justify-content: center; margin: 12px 0; }
   #tttGrid button { width: 80px; height: 80px; font-size: 36px; background: #fffdf5; color: #3a2a1a; text-shadow: none; }
-  .quizOpt { display: block; width: 100%; margin: 6px 0; background: #e8f0e8; color: #3a2a1a; text-align: left; text-shadow: none; }
+  .quizOpt { display: block; width: 100%; margin: 6px 0; background: #f7ead0; color: #3a2a1a; text-align: left; text-shadow: none; }
   .menuBtn { display: block; width: 100%; margin: 8px 0; background: #fffdf5; color: #3a2a1a; text-align: left; text-shadow: none; }
-  #toast { position: fixed; left: 50%; bottom: calc(20px + env(safe-area-inset-bottom)); transform: translateX(-50%); background: #3a2a1a; color: #ffd98a; padding: 12px 18px; border-radius: 4px; border: 3px solid #ffd98a; display: none; z-index: 20; max-width: 92vw; text-align: center; }
+  #toast { position: fixed; left: 50%; bottom: calc(20px + env(safe-area-inset-bottom)); transform: translateX(-50%); background: #3a2a1a; color: #f7ead0; padding: 12px 18px; border-radius: 4px; border: 3px solid #c47a4a; display: none; z-index: 20; max-width: 92vw; text-align: center; }
   @media (pointer: coarse) { #joystick { display: block; } }
   @media (max-width: 640px) {
     h1 { font-size: 17px; } #topbar .lbl { display: none; } #topbar button { font-size: 20px; padding: 8px; }
@@ -84,7 +84,7 @@
   <div id="login" class="card">
     <h2>建立你的角色</h2>
     <canvas id="preview" width="120" height="150"></canvas>
-    <p style="color:#e67e22;font-weight:bold;font-size:14px;margin:6px 0 0">↓ 往下滑，選膚色、髮型、上衣和配件 ↓</p>
+    <p style="color:#c47a4a;font-weight:bold;font-size:14px;margin:6px 0 0">↓ 往下滑，選膚色、髮型、上衣和配件 ↓</p>
     <label>名字</label>
     <input id="nameInput" type="text" maxlength="12" placeholder="例如：阿慕" value="訪客">
     <label>膚色（6 種）</label><div class="swatches" id="skinSw"></div>
@@ -96,12 +96,12 @@
     <label>配件</label><div class="optRow" id="accRow"></div>
     <label>快速造型</label>
     <div class="presetRow" id="presetRow"></div>
-    <p style="color:#e67e22;font-weight:bold;font-size:14px;margin:10px 0 0">↓ 往下滑，還有髮型、上衣、配件和快速造型 ↓</p>
+    <p style="color:#c47a4a;font-weight:bold;font-size:14px;margin:10px 0 0">↓ 往下滑，還有髮型、上衣、配件和快速造型 ↓</p>
     <div class="enterBar">
       <button id="randomBtn">🎲 隨機造型</button>
       <button id="enterBtn">進入交誼廳</button>
     </div>
-    <p style="color:#888;font-size:13px">手機：左下搖桿移動，靠近物件會出現橘色「互動」按鈕；<br>點一下其他玩家可以打招呼、送愛心。電腦：WASD / 方向鍵移動，按 E 互動。</p>
+    <p style="color:#8a7a63;font-size:13px">手機：左下搖桿移動，靠近物件會出現橘色「互動」按鈕；<br>點一下其他玩家可以打招呼、送愛心。電腦：WASD / 方向鍵移動，按 E 互動。</p>
   </div>
 
   <div id="game">
@@ -159,7 +159,7 @@
   <h2>⭕ 井字棋</h2><p id="tttStatus">兩位玩家，輪流下棋。</p>
   <div id="tttGrid"></div>
   <button id="tttJoin">加入對戰</button>
-  <button id="tttReset" style="background:#888">重置棋局</button>
+  <button id="tttReset" style="background:#8a7a63">重置棋局</button>
 </div></div>
 
 <div class="modal" id="quizModal"><div class="box">
@@ -181,25 +181,25 @@
 
 <div class="modal" id="roomModal"><div class="box">
   <button class="closeBtn" data-close="roomModal">關閉</button>
-  <h2>🔒 私人聊天室 <span id="roomCount" style="font-size:14px;color:#888"></span></h2>
+  <h2>🔒 私人聊天室 <span id="roomCount" style="font-size:14px;color:#8a7a63"></span></h2>
   <div id="roomTabs" style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:8px"></div>
-  <p id="roomEmpty" style="color:#888">還沒有聊天室。靠近其他玩家，點一下他，選「開聊天室 / 邀請聊天」。</p>
+  <p id="roomEmpty" style="color:#8a7a63">還沒有聊天室。靠近其他玩家，點一下他，選「開聊天室 / 邀請聊天」。</p>
   <div id="roomBody" style="display:none">
     <p><b>成員：</b><span id="roomMembers"></span></p>
-    <div id="roomLog" style="height:180px;overflow-y:auto;background:#fffdf8;border:1px solid #eee;border-radius:8px;padding:8px;font-size:14px"></div>
+    <div id="roomLog" style="height:180px;overflow-y:auto;background:#fff8ee;border:1px solid #c9b896;border-radius:8px;padding:8px;font-size:14px"></div>
     <div style="display:flex;gap:8px;margin-top:8px">
       <input id="roomInput" type="text" maxlength="100" placeholder="只給這個聊天室的成員看…" style="flex:1;min-width:0">
       <button id="roomSend">送出</button>
     </div>
-    <button id="roomLeave" style="background:#c0392b;margin-top:10px">離開聊天室</button>
+    <button id="roomLeave" style="background:#b3402e;margin-top:10px">離開聊天室</button>
   </div>
 </div></div>
 
 <div class="modal" id="roomInviteModal"><div class="box">
   <h2>🔒 聊天室邀請</h2>
   <p id="roomInviteText"></p>
-  <button id="roomAccept" style="background:#27ae60">接受加入</button>
-  <button id="roomDecline" style="background:#888">婉拒</button>
+  <button id="roomAccept" style="background:#7a9a7a">接受加入</button>
+  <button id="roomDecline" style="background:#8a7a63">婉拒</button>
 </div></div>
 
 <div class="modal" id="snackModal"><div class="box">
@@ -370,7 +370,7 @@ function renderRooms() {
   $('roomBody').style.display = myRooms.size && activeRoomId ? 'block' : 'none';
   myRooms.forEach(r => {
     const b = document.createElement('button'); b.type = 'button'; b.textContent = r.name; b.className = r.id === activeRoomId ? 'sel' : '';
-    b.style.background = r.id === activeRoomId ? '#d97706' : '#fdf3e3'; b.style.color = r.id === activeRoomId ? '#fff' : '#333';
+    b.style.background = r.id === activeRoomId ? '#c47a4a' : '#fdf3e3'; b.style.color = r.id === activeRoomId ? '#fff' : '#333';
     b.onclick = () => { activeRoomId = r.id; renderRooms(); };
     tabs.appendChild(b);
   });
@@ -597,7 +597,7 @@ function draw() {
   low.clearRect(0, 0, LOW.w, LOW.h);
   // 木地板：深棕底 + 錯縫木板 + 淡淡木紋
   low.fillStyle = '#a06a35'; low.fillRect(0, 0, LOW.w, LOW.h);
-  const plankCols = ['#a06a35', '#b07a3e', '#8a5226', '#c08a4a'];
+  const plankCols = ['#9a6b3a', '#a1763f', '#8a5a2b', '#96683a'];
   for (let row = 0; row < 40; row++) {
     const y = 31 + row * 7;
     for (let col = -1; col < 9; col++) {
@@ -617,56 +617,56 @@ function draw() {
   for (let y = 6; y < 31; y += 7) low.fillRect(0, y, LOW.w, 1);
   low.fillStyle = '#7a4a21'; low.fillRect(0, 28, LOW.w, 3);
   low.fillStyle = '#3a2a1a';
-  for (let x = 10; x < LOW.w; x += 26) { low.fillRect(x, 6, 1, 4); low.fillStyle = '#ffd98a'; low.fillRect(x - 1, 10, 4, 4); low.fillStyle = '#fff3c9'; low.fillRect(x, 11, 2, 2); low.fillStyle = '#3a2a1a'; }
+  for (let x = 10; x < LOW.w; x += 26) { low.fillRect(x, 6, 1, 4); low.fillStyle = '#f7ead0'; low.fillRect(x - 1, 10, 4, 4); low.fillStyle = '#fff8ee'; low.fillRect(x, 11, 2, 2); low.fillStyle = '#3a2a1a'; }
   // 公布欄（軟木 + 白紙）
   pbox(low, 168, 5, 64, 22, '#c89b6a', '#7a4a21');
-  [[174, 9], [188, 8], [202, 10], [216, 9], [180, 17], [200, 17]].forEach(([x, y]) => { low.fillStyle = '#fffdf5'; low.fillRect(x, y, 7, 8); low.fillStyle = '#d97706'; low.fillRect(x + 3, y - 1, 2, 2); });
+  [[174, 9], [188, 8], [202, 10], [216, 9], [180, 17], [200, 17]].forEach(([x, y]) => { low.fillStyle = '#fffdf5'; low.fillRect(x, y, 7, 8); low.fillStyle = '#c47a4a'; low.fillRect(x + 3, y - 1, 2, 2); });
   // 中央地毯（菱格紋）
-  low.fillStyle = '#b65c3a'; low.fillRect(150, 105, 100, 55);
-  low.fillStyle = '#d9a441';
+  low.fillStyle = '#7a9a7a'; low.fillRect(150, 105, 100, 55);
+  low.fillStyle = '#93ad93';
   for (let i = 0; i < 5; i++) for (let j = 0; j < 3; j++) { const x = 158 + i * 18, y = 112 + j * 16; low.fillRect(x + 4, y, 6, 2); low.fillRect(x + 2, y + 2, 10, 2); low.fillRect(x + 4, y + 4, 6, 2); }
-  low.fillStyle = '#8a3a22'; low.fillRect(150, 105, 100, 2); low.fillRect(150, 158, 100, 2);
+  low.fillStyle = '#5f7d5f'; low.fillRect(150, 105, 100, 2); low.fillRect(150, 158, 100, 2);
   // 休息區：芥末黃沙發 + 咖啡桌 + 杯子
-  pbox(low, 12, 58, 26, 48, '#d9a441', '#3a2a1a'); pbox(low, 16, 62, 18, 12, '#e8b64c', '#3a2a1a');
-  low.fillStyle = '#5d8a4a'; low.fillRect(28, 66, 6, 6); low.fillStyle = '#e67e22'; low.fillRect(16, 88, 8, 8);
+  pbox(low, 12, 58, 26, 48, '#7a9a7a', '#3a2a1a'); pbox(low, 16, 62, 18, 12, '#93ad93', '#3a2a1a');
+  low.fillStyle = '#7a9a7a'; low.fillRect(28, 66, 6, 6); low.fillStyle = '#c47a4a'; low.fillRect(16, 88, 8, 8);
   pbox(low, 46, 78, 34, 18, '#7a4a21', '#3a2a1a'); low.fillStyle = '#a06a35'; low.fillRect(48, 80, 30, 4);
-  low.fillStyle = '#fffdf5'; low.fillRect(54, 84, 5, 4); low.fillStyle = '#5d8a4a'; low.fillRect(66, 84, 5, 5);
+  low.fillStyle = '#fffdf5'; low.fillRect(54, 84, 5, 4); low.fillStyle = '#7a9a7a'; low.fillRect(66, 84, 5, 5);
   // 盆栽（左上、右下）
   [[14, 34], [372, 232]].forEach(([x, y]) => {
     pbox(low, x, y + 10, 14, 10, '#b3402e', '#3a2a1a');
-    low.fillStyle = '#3f7a3a'; low.fillRect(x - 2, y, 18, 4); low.fillRect(x + 1, y - 4, 12, 4); low.fillRect(x + 4, y - 8, 6, 4);
-    low.fillStyle = '#5d9a4a'; low.fillRect(x + 2, y - 3, 4, 3); low.fillRect(x + 8, y + 1, 4, 3);
+    low.fillStyle = '#7a9a7a'; low.fillRect(x - 2, y, 18, 4); low.fillRect(x + 1, y - 4, 12, 4); low.fillRect(x + 4, y - 8, 6, 4);
+    low.fillStyle = '#93ad93'; low.fillRect(x + 2, y - 3, 4, 3); low.fillRect(x + 8, y + 1, 4, 3);
   });
   // 遊戲區：青綠遊戲機 + 井字棋桌 + 問答機
-  pbox(low, 366, 62, 24, 44, '#2f7f7a', '#3a2a1a'); low.fillStyle = '#1d4a46'; low.fillRect(369, 66, 18, 16); low.fillStyle = '#ffd98a'; low.fillRect(372, 69, 4, 4); low.fillRect(380, 69, 4, 4);
-  low.fillStyle = '#e74c3c'; low.fillRect(372, 88, 4, 4); low.fillStyle = '#f1c40f'; low.fillRect(380, 88, 4, 4);
+  pbox(low, 366, 62, 24, 44, '#8a5a2b', '#3a2a1a'); low.fillStyle = '#3a2a1a'; low.fillRect(369, 66, 18, 16); low.fillStyle = '#f7ead0'; low.fillRect(372, 69, 4, 4); low.fillRect(380, 69, 4, 4);
+  low.fillStyle = '#c47a4a'; low.fillRect(372, 88, 4, 4); low.fillStyle = '#f7ead0'; low.fillRect(380, 88, 4, 4);
   pbox(low, 296, 92, 52, 26, '#7a4a21', '#3a2a1a'); low.fillStyle = '#fffdf5'; low.fillRect(300, 96, 44, 18);
   low.fillStyle = '#3a2a1a'; low.fillRect(314, 96, 1, 18); low.fillRect(329, 96, 1, 18); low.fillRect(300, 102, 44, 1); low.fillRect(300, 108, 44, 1);
-  low.fillStyle = '#2f7f7a'; low.fillRect(303, 98, 6, 3); low.fillStyle = '#b3402e'; low.fillRect(318, 104, 6, 3);
-  pbox(low, 296, 148, 52, 26, '#2f7f7a', '#3a2a1a'); low.fillStyle = '#fffdf5'; low.fillRect(302, 153, 40, 12); low.fillStyle = '#d97706'; low.fillRect(306, 156, 6, 6); low.fillStyle = '#2f7f7a'; low.fillRect(318, 156, 14, 2); low.fillRect(318, 160, 10, 2);
+  low.fillStyle = '#7a9a7a'; low.fillRect(303, 98, 6, 3); low.fillStyle = '#b3402e'; low.fillRect(318, 104, 6, 3);
+  pbox(low, 296, 148, 52, 26, '#8a5a2b', '#3a2a1a'); low.fillStyle = '#fffdf5'; low.fillRect(302, 153, 40, 12); low.fillStyle = '#c47a4a'; low.fillRect(306, 156, 6, 6); low.fillStyle = '#7a9a7a'; low.fillRect(318, 156, 14, 2); low.fillRect(318, 160, 10, 2);
   // 舞池（紫 / 青格子）
-  for (let i = 0; i < 4; i++) for (let j = 0; j < 2; j++) { low.fillStyle = (i + j) % 2 === 0 ? '#8e44ad' : '#2f7f7a'; low.fillRect(160 + i * 20, 200 + j * 25, 20, 25); }
+  for (let i = 0; i < 4; i++) for (let j = 0; j < 2; j++) { low.fillStyle = (i + j) % 2 === 0 ? '#8a5a2b' : '#7a9a7a'; low.fillRect(160 + i * 20, 200 + j * 25, 20, 25); }
   low.fillStyle = 'rgba(255,255,255,.25)'; low.fillRect(160, 200, 80, 3); low.fillRect(160, 222, 80, 3);
   low.fillStyle = '#3a2a1a'; low.fillRect(160, 200, 80, 1); low.fillRect(160, 249, 80, 1);
   // 點心吧（木櫃台 + 罐子 + 可頌）
   pbox(low, 298, 220, 72, 28, '#a06a35', '#3a2a1a'); low.fillStyle = '#c89b6a'; low.fillRect(300, 222, 68, 6);
-  low.fillStyle = '#fffdf5'; low.fillRect(306, 230, 8, 10); low.fillStyle = '#d9a441'; low.fillRect(308, 232, 4, 6);
-  low.fillStyle = '#d97706'; low.fillRect(322, 232, 10, 5); low.fillStyle = '#8a5226'; low.fillRect(324, 230, 6, 2);
+  low.fillStyle = '#fffdf5'; low.fillRect(306, 230, 8, 10); low.fillStyle = '#c47a4a'; low.fillRect(308, 232, 4, 6);
+  low.fillStyle = '#c47a4a'; low.fillRect(322, 232, 10, 5); low.fillStyle = '#8a5226'; low.fillRect(324, 230, 6, 2);
   low.fillStyle = '#fffdf5'; low.fillRect(344, 230, 8, 10); low.fillStyle = '#3a2a1a'; low.fillRect(346, 232, 4, 4);
   // 拍照點（相框背景 + 相機）
-  pbox(low, 34, 168, 72, 44, '#e8dcc3', '#3a2a1a'); low.fillStyle = '#7fb3d5'; low.fillRect(38, 172, 64, 28);
-  low.fillStyle = '#fffdf5'; low.fillRect(44, 176, 10, 8); low.fillStyle = '#f1c40f'; low.fillRect(62, 182, 12, 12);
+  pbox(low, 34, 168, 72, 44, '#e8dcc3', '#3a2a1a'); low.fillStyle = '#a8b89a'; low.fillRect(38, 172, 64, 28);
+  low.fillStyle = '#fffdf5'; low.fillRect(44, 176, 10, 8); low.fillStyle = '#c47a4a'; low.fillRect(62, 182, 12, 12);
   low.fillStyle = '#3a2a1a'; low.fillRect(38, 202, 64, 2);
   // 服務台（木櫃台 + 服務鈴 + 咖啡機）
   pbox(low, 40, 228, 90, 26, '#7a4a21', '#3a2a1a'); low.fillStyle = '#c89b6a'; low.fillRect(42, 230, 86, 5);
-  low.fillStyle = '#f1c40f'; low.fillRect(78, 236, 8, 5); low.fillStyle = '#3a2a1a'; low.fillRect(81, 234, 2, 2);
-  low.fillStyle = '#5d6d7e'; low.fillRect(104, 234, 12, 14); low.fillStyle = '#fffdf5'; low.fillRect(106, 236, 8, 5);
+  low.fillStyle = '#c47a4a'; low.fillRect(78, 236, 8, 5); low.fillStyle = '#3a2a1a'; low.fillRect(81, 234, 2, 2);
+  low.fillStyle = '#8a5a2b'; low.fillRect(104, 234, 12, 14); low.fillStyle = '#fffdf5'; low.fillRect(106, 236, 8, 5);
   // 求助信標（像素紅鑽）
   const now0 = Date.now();
   if (beacon && now0 < beacon.until) {
     const bx = beacon.x / 2, by = beacon.y / 2 - 16;
     const s = 5 + Math.sin(now0 / 200) * 1;
-    low.fillStyle = '#e74c3c'; low.fillRect(bx - s, by - 2, s * 2, 4); low.fillRect(bx - 2, by - s, 4, s * 2);
+    low.fillStyle = '#b3402e'; low.fillRect(bx - s, by - 2, s * 2, 4); low.fillRect(bx - 2, by - s, 4, s * 2);
     low.fillStyle = '#fff'; low.fillRect(bx - 1, by - 1, 2, 2);
   }
   // 玩家（像素精靈，低解析度）
@@ -703,15 +703,15 @@ function draw() {
   pxText('🍿 點心吧', 670, 475, 'bold 12px sans-serif', '#fffdf5');
   pxText('📸 拍照點', 140, 395, 'bold 12px sans-serif', '#fffdf5');
   pxText('🛎️ 服務台', 170, 495, 'bold 12px sans-serif', '#fffdf5');
-  if (beacon && now < beacon.until) pxText('🆘 ' + beacon.fromName + ' 需要協助', beacon.x, beacon.y - 48, 'bold 12px sans-serif', '#ffd98a');
+  if (beacon && now < beacon.until) pxText('🆘 ' + beacon.fromName + ' 需要協助', beacon.x, beacon.y - 48, 'bold 12px sans-serif', '#f7ead0');
   ctx.font = '14px sans-serif'; ctx.textAlign = 'center';
-  notes.forEach(n => { ctx.fillStyle = '#8e44ad'; ctx.fillText(n.ch, sx(n.x), sy(n.y - (2000 - (n.until - now)) / 60)); });
+  notes.forEach(n => { ctx.fillStyle = '#c47a4a'; ctx.fillText(n.ch, sx(n.x), sy(n.y - (2000 - (n.until - now)) / 60)); });
   for (const p of list) {
     const isMe = p.id === myId;
     ctx.font = 'bold 12px sans-serif'; ctx.textAlign = 'center';
     ctx.lineWidth = 3; ctx.strokeStyle = 'rgba(58,42,26,.9)';
     const label = p.name + (isMe ? '（你）' : '') + '・' + (p.score || 0) + '分';
-    ctx.strokeText(label, sx(p.x), sy(p.y - 42)); ctx.fillStyle = isMe ? '#ffd98a' : '#fffdf5'; ctx.fillText(label, sx(p.x), sy(p.y - 42));
+    ctx.strokeText(label, sx(p.x), sy(p.y - 42)); ctx.fillStyle = isMe ? '#f7ead0' : '#fffdf5'; ctx.fillText(label, sx(p.x), sy(p.y - 42));
     if (now < p.poseUntil) { ctx.font = '20px sans-serif'; ctx.fillText('📸', sx(p.x), sy(p.y - 62)); }
     else if (p.emote && now < p.emoteUntil) { ctx.font = '20px sans-serif'; ctx.fillText(p.emote, sx(p.x), sy(p.y - 62)); }
     if (p.bubble && now < p.bubbleUntil) {
