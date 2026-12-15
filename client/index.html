@@ -48,7 +48,9 @@
   #canvasWrap { position: relative; flex: 1; min-height: 0; border-radius: 18px; overflow: hidden; border: 1px solid rgba(247,234,208,.25); box-shadow: 0 14px 34px rgba(20,12,6,.42); background: #a67142; }
   canvas { width: 100%; height: 100%; display: block; background: #a67142; touch-action: none; }
   #prompt { position: absolute; left: 50%; top: 10px; transform: translateX(-50%); background: rgba(255,250,240,.94); color: #5d4630; padding: 8px 16px; border-radius: 999px; box-shadow: 0 6px 18px rgba(67,48,31,.22); display: none; white-space: nowrap; font-size: 14px; font-weight: 700; z-index: 3; max-width: 94%; overflow: hidden; text-overflow: ellipsis; }
-  #interactBtn { position: absolute; right: 14px; bottom: 150px; width: 76px; height: 76px; border-radius: 50%; background: #c07a56; color: #fffaf0; font-size: 15px; font-weight: 700; line-height: 1.2; border: 2px solid rgba(255,250,240,.85); box-shadow: 0 10px 24px rgba(120,66,38,.38); display: none; z-index: 4; padding: 6px; }
+  #interactBtn { position: absolute; right: 14px; bottom: 18px; width: 84px; height: 84px; animation: interactPulse 1.2s ease-in-out infinite; border-radius: 50%; background: #c07a56; color: #fffaf0; font-size: 15px; font-weight: 700; line-height: 1.2; border: 2px solid rgba(255,250,240,.85); box-shadow: 0 10px 24px rgba(120,66,38,.38); display: none; z-index: 6; padding: 6px; }
+  @keyframes interactPulse { 0%,100% { transform: scale(1); } 50% { transform: scale(1.07); } }
+  #photoFlash { position: fixed; inset: 0; background: #fff; opacity: 0; pointer-events: none; z-index: 30; transition: opacity .45s ease; }
   #joystick { position: absolute; left: 14px; bottom: 14px; width: 120px; height: 120px; border-radius: 50%; background: rgba(255,250,240,.18); border: 1.5px solid rgba(255,250,240,.55); backdrop-filter: blur(2px); display: none; z-index: 3; touch-action: none; }
   #stick { position: absolute; left: 40px; top: 40px; width: 40px; height: 40px; border-radius: 50%; background: rgba(255,250,240,.92); box-shadow: 0 4px 12px rgba(67,48,31,.3); }
   #emoteBar { display: flex; gap: 6px; margin-top: 8px; justify-content: center; flex-wrap: wrap; }
@@ -108,7 +110,7 @@
     <div class="enterBar">
       <button id="enterBtn">進入交誼廳</button>
     </div>
-    <p style="color:#96765a;font-size:13px">手機：左下搖桿移動，靠近物件會出現陶土色「互動」按鈕；<br>點一下其他玩家可以打招呼、送愛心。電腦：WASD / 方向鍵移動，按 E 互動。</p>
+    <p style="color:#96765a;font-size:13px">手機：左下搖桿移動，點大廳裡的標籤會自動走過去互動；<br>點一下其他玩家可以打招呼、送愛心。電腦：WASD / 方向鍵移動，按 E 互動。</p>
   </div>
 
   <div id="game">
@@ -134,7 +136,7 @@
       <button data-emote="laugh" aria-label="大笑">😂</button>
       <button data-emote="clap" aria-label="拍手">👏</button>
     </div>
-    <p class="hint">靠近公布欄、服務台、遊戲物件、舞池、點心吧或拍照點時按 E 或點「互動」；點一下其他玩家可互動。</p>
+    <p class="hint">點公布欄、服務台、遊戲、舞池、點心吧或拍照點的標籤，角色會自動走過去互動；也可以走近後按 E 或點右下「互動」按鈕。</p>
     <div id="chatPanel">
       <div id="chatLog"></div>
       <div id="chatRow">
@@ -229,6 +231,7 @@
   <button class="menuBtn" data-snack-share="cookie">🎁 分享餅乾給最近的玩家</button>
 </div></div>
 
+<div id="photoFlash"></div>
 <div id="toast"></div>
 
 <script>
@@ -544,6 +547,8 @@ let notes = [];
 const myRooms = new Map();
 let activeRoomId = null, pendingRoomId = null, selectedPlayerId = null, pendingInviteTarget = null;
 let isAdmin = false;
+let pendingInteract = null; // 點標籤後自動走過去，到達自動觸發的互動區 key
+let lastPhotoFlash = 0;
 
 function renderRooms() {
   const tabs = $('roomTabs'); if (!tabs) return;
@@ -591,7 +596,7 @@ function handleMsg(m) {
     }
     case 'emote': {
       const p = players.get(m.id); addChat(m.name, `做了「${EMOTE_LABEL[m.emote] || m.emote}」${EMOTE_ICON[m.emote] || ''}`);
-      if (p) { p.emote = EMOTE_ICON[m.emote] || ''; p.emoteUntil = Date.now() + 3000; if (m.emote === 'dance') spawnNotes(p.x, p.y); }
+      if (p) { p.emote = EMOTE_ICON[m.emote] || ''; p.emoteUntil = Date.now() + (m.emote === 'dance' ? 4500 : 3000); if (m.emote === 'dance') { p.danceUntil = Date.now() + 4500; spawnNotes(p.x, p.y); } }
       break;
     }
     case 'social': {
@@ -610,7 +615,7 @@ function handleMsg(m) {
       addChat(m.name, '📸 拍照！附近的大家一起擺姿勢');
       const now = Date.now();
       for (const p of players.values()) { if (Math.hypot(p.x - m.x, p.y - m.y) <= 220) p.poseUntil = now + 3000; }
-      showToast('📸 拍照！擺好姿勢～');
+      photoFlash(); showToast('📸 拍照！擺好姿勢～');
       break;
     }
     case 'room_created': {
@@ -664,7 +669,8 @@ function handleMsg(m) {
     case 'error': showToast(m.message); break;
   }
 }
-function spawnNotes(x, y) { for (let i = 0; i < 5; i++) notes.push({ x: x + (Math.random() * 40 - 20), y: y - 40 - Math.random() * 20, until: Date.now() + 2000, ch: ['♪', '♫', '🎵'][i % 3] }); }
+function photoFlash() { const now = Date.now(); if (now - lastPhotoFlash < 600) return; lastPhotoFlash = now; const f = $('photoFlash'); if (!f) return; f.style.transition = 'none'; f.style.opacity = '0.9'; requestAnimationFrame(() => { f.style.transition = 'opacity .45s ease'; f.style.opacity = '0'; }); }
+function spawnNotes(x, y) { for (let i = 0; i < 8; i++) notes.push({ x: x + (Math.random() * 40 - 20), y: y - 40 - Math.random() * 20, until: Date.now() + 2000, ch: ['♪', '♫', '🎵'][i % 3] }); }
 function updateStatus() { const p = players.get(myId); $('statusLine').textContent = `線上 ${players.size} 人・${myName}・${p ? p.score : 0} 分`; }
 function addChat(name, text) { const log = $('chatLog'); const d = document.createElement('div'); d.textContent = `${name}：${text}`; log.appendChild(d); log.scrollTop = log.scrollHeight; }
 
@@ -695,7 +701,10 @@ cv.addEventListener('pointerup', e => {
   // 先找有沒有點到玩家（45px 內）
   let best = null, bestD = 55;
   for (const p of players.values()) { if (p.id === myId) continue; const d = Math.hypot(p.x - w.x, p.y - w.y); if (d < bestD) { bestD = d; best = p; } }
-  if (best) { openPlayerMenu(best); return; }
+  if (best) { pendingInteract = null; openPlayerMenu(best); return; }
+  const zoneKey = zoneAtPoint(w.x, w.y);
+  if (zoneKey) { goInteract(zoneKey); return; }
+  pendingInteract = null;
   me.target = { x: clamp(w.x, WALK.minX, WALK.maxX), y: clamp(w.y, WALK.minY, WALK.maxY) };
 });
 // 虛擬搖桿（平滑化：目標向量 + 每幀 lerp）
@@ -737,14 +746,14 @@ function loop(t) {
   dx += joyVec.x; dy += joyVec.y;
   let moving = false;
   if (dx || dy) {
-    me.target = null; moving = true;
+    me.target = null; pendingInteract = null; moving = true;
     const len = Math.hypot(dx, dy); dx /= len; dy /= len;
     me.x = clamp(me.x + dx * speed * dt, WALK.minX, WALK.maxX);
     me.y = clamp(me.y + dy * speed * dt, WALK.minY, WALK.maxY);
     me.dir = Math.abs(dx) > Math.abs(dy) ? (dx > 0 ? 'right' : 'left') : (dy > 0 ? 'down' : 'up');
   } else if (me.target) {
     const ddx = me.target.x - me.x, ddy = me.target.y - me.y, d = Math.hypot(ddx, ddy);
-    if (d < 4) me.target = null;
+    if (d < 4) { me.target = null; if (pendingInteract) { const z = pendingInteract; pendingInteract = null; interactZone(z); } }
     else { moving = true; me.x = clamp(me.x + ddx / d * speed * dt, WALK.minX, WALK.maxX); me.y = clamp(me.y + ddy / d * speed * dt, WALK.minY, WALK.maxY); me.dir = Math.abs(ddx) > Math.abs(ddy) ? (ddx > 0 ? 'right' : 'left') : (ddy > 0 ? 'down' : 'up'); }
   }
   // 遠端玩家插值（不瞬移）
@@ -777,6 +786,26 @@ const ZONES = {
   snack: { x: 548, y: 228, r: 82, label: '點心吧', action: '拿點心' },
   photo: { x: 212, y: 468, r: 82, label: '拍照點', action: '拍照' },
 };
+const ZONE_LABELS = [
+  ['bulletin', '📋 公布欄', 430, 48], ['desk', '🛎️ 服務台', 172, 150],
+  ['snack', '🍿 點心吧', 548, 150], ['ttt', '🎮 井字棋', 625, 300],
+  ['quiz', '❓ 知識問答', 650, 408], ['dance', '💃 舞池', 400, 492],
+  ['photo', '📸 拍照點', 212, 420],
+];
+function zoneAtPoint(x, y) {
+  for (const [key, , lx, ly] of ZONE_LABELS) if (Math.abs(x - lx) < 72 && Math.abs(y - ly) < 30) return key;
+  let best = null, bestD = 58;
+  for (const [key, z] of Object.entries(ZONES)) { const d = Math.hypot(x - z.x, y - z.y); if (d < bestD) { bestD = d; best = key; } }
+  return best;
+}
+function goInteract(key) {
+  const z = ZONES[key]; if (!z) return;
+  if (Math.hypot(me.x - z.x, me.y - z.y) < z.r) { pendingInteract = null; me.target = null; interactZone(key); return; }
+  pendingInteract = key;
+  me.target = { x: clamp(z.x, WALK.minX, WALK.maxX), y: clamp(z.y, WALK.minY, WALK.maxY) };
+  showToast('前往「' + z.label + '」…');
+  updatePrompt();
+}
 function draw() {
   const dpr = Math.min(2, window.devicePixelRatio || 1);
   const r = cv.getBoundingClientRect(); const v = viewTransform();
@@ -816,12 +845,13 @@ function draw() {
   notes = notes.filter(n => now < n.until);
   const list = [...players.values()].sort((a, b) => a.y - b.y);
   for (const p of list) {
-    const dancing = p.emote === '💃' && now < p.emoteUntil;
+    const dancing = now < (p.danceUntil || 0) || (p.emote === '💃' && now < p.emoteUntil);
     const moving = Math.hypot((p.tx || p.x) - p.x, (p.ty || p.y) - p.y) > 1.5 || (p.id === myId && (keys['w'] || keys['a'] || keys['s'] || keys['d'] || joyVec.x || joyVec.y));
-    const bob = moving ? -Math.abs(Math.sin(now / 130)) * 3 : Math.sin(now / 700 + p.x) * 1.1;
-    if (dancing && Math.random() < 0.08) spawnNotes(p.x, p.y);
+    const bob = dancing ? -Math.abs(Math.sin(now / 140)) * 11 : moving ? -Math.abs(Math.sin(now / 130)) * 3 : Math.sin(now / 700 + p.x) * 1.1;
+    const swayX = dancing ? Math.sin(now / 180) * 7 : 0;
+    if (dancing && Math.random() < 0.12) spawnNotes(p.x, p.y);
     const ds = depthScale(p.y);
-    drawAvatar(ctx, p, p.x, clamp(p.y, WALK.minY, WALK.maxY), ds, bob * ds, moving, now / 130);
+    drawAvatar(ctx, p, p.x + swayX * ds, clamp(p.y, WALK.minY, WALK.maxY), ds, bob * ds, moving || dancing, now / (dancing ? 90 : 130));
   }
   ctx.restore();
   // ---- 覆蓋層：區域標籤 pill／名牌／泡泡（全解析度） ----
@@ -837,14 +867,8 @@ function draw() {
     ctx.restore();
     ctx.fillStyle = '#5d4630'; ctx.fillText(text, sx(x), sy(y) + 3.5);
   }
-  labelPill('📋 公布欄', 430, 48);
-  labelPill('🛎️ 服務台', 172, 150);
-  labelPill('🍿 點心吧', 548, 150);
   labelPill('🛋️ 休息區', 168, 285);
-  labelPill('🎮 井字棋', 625, 300);
-  labelPill('❓ 知識問答', 650, 408);
-  labelPill('💃 舞池', 400, 492);
-  labelPill('📸 拍照點', 212, 420);
+  for (const [key, text, lx, ly] of ZONE_LABELS) labelPill(text, lx, ly);
   if (beacon && now < beacon.until) labelPill('🆘 ' + beacon.fromName + ' 需要協助', beacon.x, beacon.y - 62);
   ctx.font = '14px sans-serif'; ctx.textAlign = 'center';
   notes.forEach(n => { ctx.fillStyle = '#7d9b8a'; ctx.fillText(n.ch, sx(n.x), sy(n.y - (2000 - (n.until - now)) / 60)); });
@@ -887,24 +911,33 @@ function nearestPlayer() {
   return best;
 }
 function updatePrompt() {
-  const z = nearestZone(); const nearP = z ? null : nearestPlayer();
   const el = $('prompt'), btn = $('interactBtn');
+  if (pendingInteract && ZONES[pendingInteract]) { el.style.display = 'block'; el.textContent = '前往「' + ZONES[pendingInteract].label + '」中…到達後自動互動'; btn.style.display = 'none'; return; }
+  const z = nearestZone(); const nearP = z ? null : nearestPlayer();
   if (z) { el.style.display = 'block'; el.textContent = '按 E 或點「互動」：' + ZONES[z].action; btn.style.display = 'block'; btn.textContent = ZONES[z].action; }
   else if (nearP) { el.style.display = 'block'; el.textContent = '靠近 ' + nearP.name + '，點「互動」打招呼'; btn.style.display = 'block'; btn.textContent = '跟 ' + nearP.name + ' 互動'; }
   else { el.style.display = 'none'; btn.style.display = 'none'; }
 }
-function interact() {
-  const z = nearestZone();
-  if (z) {
-    if (z === 'bulletin') openModal('bulletinModal');
-    else if (z === 'desk') openModal('megaModal');
-    else if (z === 'ttt') openModal('tttModal');
-    else if (z === 'quiz') openModal('quizModal');
-    else if (z === 'dance') { send({ type: 'emote', emote: 'dance' }); showToast('💃 在舞池跳舞！'); }
-    else if (z === 'snack') openModal('snackModal');
-    else if (z === 'photo') { send({ type: 'photo' }); }
-    return;
+function interactZone(z) {
+  if (z === 'bulletin') openModal('bulletinModal');
+  else if (z === 'desk') openModal('megaModal');
+  else if (z === 'ttt') openModal('tttModal');
+  else if (z === 'quiz') { openModal('quizModal'); if (!quizState.active) { $('quizResult').textContent = ''; send({ type: 'quiz_start' }); } }
+  else if (z === 'dance') {
+    const p = players.get(myId); const now = Date.now();
+    if (p) { p.emote = '💃'; p.emoteUntil = now + 4500; p.danceUntil = now + 4500; spawnNotes(p.x, p.y); }
+    send({ type: 'emote', emote: 'dance' }); showToast('💃 在舞池跳舞！');
   }
+  else if (z === 'snack') openModal('snackModal');
+  else if (z === 'photo') {
+    const p = players.get(myId); if (p) p.poseUntil = Date.now() + 3000;
+    photoFlash(); showToast('📸 拍照！擺好姿勢～'); send({ type: 'photo' });
+  }
+}
+function interact() {
+  pendingInteract = null;
+  const z = nearestZone();
+  if (z) { interactZone(z); return; }
   const p = nearestPlayer(); if (p) openPlayerMenu(p);
 }
 $('interactBtn').onclick = interact;
