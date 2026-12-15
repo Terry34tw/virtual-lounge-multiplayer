@@ -153,11 +153,12 @@ const ALLOWED = {
   shirtStyle: ['tee', 'polo', 'hoodie'],
   accessory: ['none', 'glasses', 'earrings', 'cap', 'beanie', 'headband'],
   pants: ['#2c3e50', '#5d6d7e', '#7a4a21', '#8e44ad', '#c0392b', '#27ae60'],
+  avatarType: ['human', 'beagle', 'bird', 'yellowBoy', 'blueGirl', 'stripedBoy', 'blanketBoy'],
 };
 const pickAllowed = (v, list, fallback) => (typeof v === 'string' && list.includes(v) ? v : fallback);
 function publicPlayer(p) {
   return { id: p.id, name: p.name, color: p.color, hair: p.hair, shirt: p.shirt, hat: p.hat,
-    hairStyle: p.hairStyle, shirtStyle: p.shirtStyle, accessory: p.accessory, pants: p.pants,
+    hairStyle: p.hairStyle, shirtStyle: p.shirtStyle, accessory: p.accessory, pants: p.pants, avatarType: p.avatarType,
     x: p.x, y: p.y, dir: p.dir, score: p.score };
 }
 function allPlayers() { return [...players.values()].map(publicPlayer); }
@@ -219,6 +220,8 @@ wss.on('connection', (ws) => {
           shirtStyle: pickAllowed(msg.shirtStyle, ALLOWED.shirtStyle, 'tee'),
           accessory: pickAllowed(msg.accessory, ALLOWED.accessory, 'none'),
           pants: pickAllowed(msg.pants, ALLOWED.pants, '#2c3e50'),
+          // 漫畫造型（舊客戶端沒送時預設一般人物；不合法值一律 human）
+          avatarType: pickAllowed(msg.avatarType, ALLOWED.avatarType, 'human'),
           x: clamp(360 + Math.random() * 80, 40, WORLD.w - 40),
           y: clamp(260 + Math.random() * 60, 90, WORLD.h - 40),
           dir: 'down', score: 0, lastMegaphone: 0,
