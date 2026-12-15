@@ -7,72 +7,74 @@
 <style>
   * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
   html, body { height: 100%; }
-  body { margin: 0; font-family: -apple-system, "PingFang TC", "Microsoft JhengHei", "Noto Sans TC", sans-serif; background: #241a12; color: #3a2a1a; overflow: hidden; }
+  body { margin: 0; font-family: -apple-system, "PingFang TC", "Microsoft JhengHei", "Noto Sans TC", sans-serif; background: linear-gradient(180deg, #4a3828 0%, #332619 100%); color: #43301f; overflow: hidden; }
   #app { height: 100dvh; min-height: 0; max-width: 960px; margin: 0 auto; padding: calc(8px + env(safe-area-inset-top)) calc(8px + env(safe-area-inset-right)) calc(8px + env(safe-area-inset-bottom)) calc(8px + env(safe-area-inset-left)); display: flex; flex-direction: column; }
-  h1 { color: #f7ead0; text-align: center; margin: 4px 0 8px; font-size: 20px; letter-spacing: 1px; text-shadow: 2px 2px 0 #3a2a1a, 4px 4px 0 rgba(0,0,0,.35); }
-  h2 { color: #6b4423; }
-  .card { background: #f7e8c9; border: 3px solid #3a2a1a; border-radius: 4px; padding: 16px; box-shadow: 0 4px 0 #3a2a1a, 0 8px 16px rgba(0,0,0,.4); }
-  button { min-height: 44px; min-width: 44px; font-size: 16px; font-weight: bold; padding: 10px 14px; border-radius: 4px; border: 3px solid #3a2a1a; background: #c47a4a; color: #fff; cursor: pointer; box-shadow: 0 3px 0 #3a2a1a; text-shadow: 1px 1px 0 rgba(0,0,0,.4); }
-  button:hover { opacity: .92; } button:active { transform: translateY(2px); box-shadow: 0 1px 0 #3a2a1a; } button:disabled { background: #a89a80; cursor: not-allowed; }
-  select, input[type=text], textarea { font-size: 16px; padding: 10px; border-radius: 4px; border: 3px solid #3a2a1a; background: #fffdf5; color: #3a2a1a; }
+  h1 { color: #f7ead0; text-align: center; margin: 4px 0 8px; font-size: 20px; font-weight: 700; letter-spacing: 1px; text-shadow: 0 2px 8px rgba(0,0,0,.35); }
+  h2 { color: #5d4630; }
+  .card { background: rgba(253,248,238,.97); border: 1px solid rgba(138,90,43,.18); border-radius: 20px; padding: 16px; box-shadow: 0 12px 32px rgba(20,12,6,.35); }
+  button { min-height: 44px; min-width: 44px; font-size: 16px; font-weight: 600; padding: 10px 16px; border-radius: 999px; border: 1px solid rgba(93,70,48,.16); background: #8a5a2b; color: #fffaf0; cursor: pointer; box-shadow: 0 4px 12px rgba(74,50,28,.22); transition: transform .12s ease, opacity .12s ease, background .12s ease; }
+  button:hover { opacity: .94; } button:active { transform: translateY(1px) scale(.99); box-shadow: 0 2px 6px rgba(74,50,28,.2); } button:disabled { background: #cbbfa8; color: #7a6a55; cursor: not-allowed; box-shadow: none; }
+  select, input[type=text], textarea { font-size: 16px; padding: 10px 14px; border-radius: 12px; border: 1px solid #d8c6a8; background: #fffdf7; color: #43301f; outline: none; }
+  select:focus, input[type=text]:focus, textarea:focus { border-color: #8fa998; box-shadow: 0 0 0 3px rgba(143,169,152,.25); }
   /* 登入畫面（可捲動） */
   #login { text-align: center; overflow-y: auto; flex: 1; min-height: 0; -webkit-overflow-scrolling: touch; touch-action: pan-y; overscroll-behavior: contain; }
-  .enterBar { position: sticky; bottom: 0; background: #f7e8c9; padding: 10px 0 6px; margin-top: 12px; border-top: 3px solid #3a2a1a; }
-  #login label { display: block; margin: 12px 0 4px; font-weight: bold; color: #6b4423; }
+  .enterBar { position: sticky; bottom: 0; background: rgba(253,248,238,.96); backdrop-filter: blur(6px); padding: 10px 0 6px; margin-top: 12px; border-top: 1px solid #e6d7bc; }
+  #login label { display: block; margin: 14px 0 6px; font-weight: 700; color: #6b4e32; }
   #login input[type=text] { width: min(280px, 90%); text-align: center; }
-  #preview { image-rendering: pixelated; background: #e8dcc3; border: 3px solid #3a2a1a; box-shadow: 0 3px 0 #3a2a1a; }
+  #preview { background: linear-gradient(180deg, #f7ecd7 0%, #e9e2cf 62%, #dfe5d8 100%); border: 1px solid #e0d0ae; border-radius: 18px; box-shadow: inset 0 0 0 1px rgba(255,255,255,.5), 0 8px 20px rgba(93,70,48,.16); }
   .swatches { display: flex; gap: 8px; justify-content: center; flex-wrap: wrap; }
-  .swatch { width: 44px; height: 44px; border-radius: 2px; border: 3px solid #3a2a1a; cursor: pointer; box-shadow: 0 2px 0 #3a2a1a; }
-  .swatch.sel { outline: 3px solid #c47a4a; outline-offset: 2px; }
+  .swatch { width: 44px; height: 44px; border-radius: 50%; border: 2px solid rgba(255,255,255,.9); cursor: pointer; box-shadow: 0 3px 8px rgba(74,50,28,.22), inset 0 0 0 1px rgba(67,48,31,.12); }
+  .swatch.sel { outline: 3px solid #7d9b8a; outline-offset: 2px; }
   .optRow { display: flex; gap: 8px; justify-content: center; flex-wrap: wrap; }
-  .optRow button { background: #fffdf5; color: #3a2a1a; text-shadow: none; }
-  .optRow button.sel { background: #c47a4a; color: #fff; border-color: #3a2a1a; }
+  .optRow button { background: #fffdf7; color: #5d4630; box-shadow: 0 2px 8px rgba(93,70,48,.12); }
+  .optRow button.sel { background: #7d9b8a; color: #fffaf0; border-color: #7d9b8a; }
   .presetRow { display: flex; gap: 8px; justify-content: center; flex-wrap: wrap; }
-  .presetRow button { background: #7a9a7a; }
-  #randomBtn { background: #7a9a7a; }
-  #enterBtn { background: #c47a4a; font-size: 18px; padding: 12px 28px; margin-top: 16px; width: min(320px, 90%); }
+  .presetRow button { background: #f3e8d2; color: #5d4630; box-shadow: 0 2px 8px rgba(93,70,48,.12); }
+  #randomBtn { background: #fffdf7; color: #6b4423; border-color: #d8c6a8; }
+  #enterBtn { background: #6f8f7d; font-size: 18px; padding: 12px 28px; margin-top: 16px; width: min(320px, 90%); box-shadow: 0 8px 20px rgba(95,125,108,.35); }
   /* 遊戲區：手機全螢幕 */
   #game { display: none; flex: 1; flex-direction: column; min-height: 0; }
   #game.on { display: flex; }
   #topbar { display: flex; gap: 6px; align-items: center; margin-bottom: 8px; flex-wrap: wrap; }
-  #topbar .info { color: #f7ead0; font-weight: bold; margin-right: auto; font-size: 14px; text-shadow: 1px 1px 0 #3a2a1a; }
-  #topbar button { padding: 8px 10px; font-size: 15px; min-height: 44px; }
-  #megaBtn { background: #b3402e; } #helpBtn { background: #7a9a7a; } #chatToggle { background: #7a9a7a; }
-  #banner { display: none; background: #b3402e; color: #fff; font-weight: bold; text-align: center; padding: 10px; border-radius: 4px; border: 3px solid #3a2a1a; box-shadow: 0 3px 0 #3a2a1a; margin-bottom: 8px; }
-  #banner.help { background: #7a9a7a; }
-  #canvasWrap { position: relative; flex: 1; min-height: 0; border-radius: 4px; overflow: hidden; border: 3px solid #3a2a1a; box-shadow: 0 4px 0 #3a2a1a; }
-  canvas { width: 100%; height: 100%; display: block; background: #a06a35; touch-action: none; image-rendering: pixelated; }
-  #prompt { position: absolute; left: 50%; top: 10px; transform: translateX(-50%); background: #fffdf5; color: #3a2a1a; padding: 8px 14px; border-radius: 4px; border: 3px solid #3a2a1a; box-shadow: 0 3px 0 #3a2a1a; display: none; white-space: nowrap; font-size: 14px; font-weight: bold; z-index: 3; }
-  #interactBtn { position: absolute; right: 14px; bottom: 150px; width: 72px; height: 72px; border-radius: 4px; background: #c47a4a; color: #fff; font-size: 15px; font-weight: bold; line-height: 1.2; border: 3px solid #3a2a1a; box-shadow: 0 4px 0 #3a2a1a; display: none; z-index: 4; padding: 6px; }
-  #joystick { position: absolute; left: 14px; bottom: 14px; width: 120px; height: 120px; border-radius: 4px; background: rgba(255,253,245,.25); border: 3px solid rgba(58,42,26,.8); display: none; z-index: 3; touch-action: none; }
-  #stick { position: absolute; left: 40px; top: 40px; width: 40px; height: 40px; border-radius: 4px; background: rgba(255,253,245,.9); border: 3px solid #3a2a1a; }
+  #topbar .info { color: #f7ead0; font-weight: 700; margin-right: auto; font-size: 14px; text-shadow: 0 1px 4px rgba(0,0,0,.4); }
+  #topbar button { padding: 8px 12px; font-size: 15px; min-height: 44px; background: rgba(253,248,238,.95); color: #5d4630; }
+  #megaBtn { background: #7d9b8a !important; color: #fffaf0 !important; } #helpBtn { background: #c07a56 !important; color: #fffaf0 !important; } #chatToggle { background: rgba(253,248,238,.95); }
+  #banner { display: none; background: #6f8f7d; color: #fffaf0; font-weight: 700; text-align: center; padding: 11px 14px; border-radius: 14px; box-shadow: 0 8px 20px rgba(20,12,6,.28); margin-bottom: 8px; }
+  #banner.help { background: #b56a4e; }
+  #canvasWrap { position: relative; flex: 1; min-height: 0; border-radius: 18px; overflow: hidden; border: 1px solid rgba(247,234,208,.25); box-shadow: 0 14px 34px rgba(20,12,6,.42); background: #a67142; }
+  canvas { width: 100%; height: 100%; display: block; background: #a67142; touch-action: none; }
+  #prompt { position: absolute; left: 50%; top: 10px; transform: translateX(-50%); background: rgba(255,250,240,.94); color: #5d4630; padding: 8px 16px; border-radius: 999px; box-shadow: 0 6px 18px rgba(67,48,31,.22); display: none; white-space: nowrap; font-size: 14px; font-weight: 700; z-index: 3; max-width: 94%; overflow: hidden; text-overflow: ellipsis; }
+  #interactBtn { position: absolute; right: 14px; bottom: 150px; width: 76px; height: 76px; border-radius: 50%; background: #c07a56; color: #fffaf0; font-size: 15px; font-weight: 700; line-height: 1.2; border: 2px solid rgba(255,250,240,.85); box-shadow: 0 10px 24px rgba(120,66,38,.38); display: none; z-index: 4; padding: 6px; }
+  #joystick { position: absolute; left: 14px; bottom: 14px; width: 120px; height: 120px; border-radius: 50%; background: rgba(255,250,240,.18); border: 1.5px solid rgba(255,250,240,.55); backdrop-filter: blur(2px); display: none; z-index: 3; touch-action: none; }
+  #stick { position: absolute; left: 40px; top: 40px; width: 40px; height: 40px; border-radius: 50%; background: rgba(255,250,240,.92); box-shadow: 0 4px 12px rgba(67,48,31,.3); }
   #emoteBar { display: flex; gap: 6px; margin-top: 8px; justify-content: center; flex-wrap: wrap; }
-  #emoteBar button { background: #f7e8c9; color: #3a2a1a; font-size: 22px; min-width: 52px; min-height: 48px; padding: 6px; text-shadow: none; }
-  .hint { color: #f7ead0; text-align: center; font-size: 12px; margin: 6px 0 0; opacity: .9; }
+  #emoteBar button { background: rgba(253,248,238,.95); color: #43301f; font-size: 22px; min-width: 52px; min-height: 48px; padding: 6px; }
+  .hint { color: #f7ead0; text-align: center; font-size: 12px; margin: 6px 0 0; opacity: .88; }
   #chatPanel { margin-top: 8px; }
   #chatPanel.collapsed #chatLog, #chatPanel.collapsed #chatRow { display: none; }
-  #chatLog { height: 84px; overflow-y: auto; background: #fffdf5; border: 3px solid #3a2a1a; border-radius: 4px; padding: 8px; font-size: 14px; }
+  #chatLog { height: 84px; overflow-y: auto; background: rgba(255,253,247,.97); border: 1px solid rgba(216,198,168,.7); border-radius: 14px; padding: 9px 12px; font-size: 14px; box-shadow: 0 6px 16px rgba(20,12,6,.18); }
   #chatRow { display: flex; gap: 8px; margin-top: 8px; }
   #chatInput { flex: 1; min-width: 0; }
+  #chatSend { background: #7d9b8a; }
   /* 彈窗 */
-  .modal { display: none; position: fixed; inset: 0; background: rgba(20,12,6,.65); z-index: 10; align-items: flex-end; justify-content: center; padding: 12px; }
+  .modal { display: none; position: fixed; inset: 0; background: rgba(43,30,20,.55); backdrop-filter: blur(3px); z-index: 10; align-items: flex-end; justify-content: center; padding: 12px; }
   .modal.open { display: flex; }
-  .modal .box { background: #f7e8c9; border: 3px solid #3a2a1a; border-radius: 4px; box-shadow: 0 4px 0 #3a2a1a; padding: 16px; padding-bottom: calc(16px + env(safe-area-inset-bottom)); max-width: 520px; width: 100%; max-height: 85dvh; overflow-y: auto; }
+  .modal .box { background: #fdf8ee; border: 1px solid rgba(216,198,168,.8); border-radius: 20px; box-shadow: 0 18px 44px rgba(20,12,6,.38); padding: 18px; padding-bottom: calc(18px + env(safe-area-inset-bottom)); max-width: 520px; width: 100%; max-height: 85dvh; overflow-y: auto; }
   .modal h2 { margin-top: 0; }
-  .closeBtn { background: #8a7a63; float: right; }
-  .ann { border: 3px solid #3a2a1a; border-left: 6px solid #c47a4a; padding: 8px 10px; margin: 8px 0; border-radius: 4px; background: #fffdf5; }
-  .ann b { display: block; } .ann small { color: #8a7a63; }
+  .closeBtn { background: #a98a68; float: right; }
+  .ann { border: 1px solid #e6d7bc; border-left: 5px solid #8fa998; padding: 9px 12px; margin: 8px 0; border-radius: 12px; background: #fffdf7; box-shadow: 0 3px 10px rgba(93,70,48,.08); }
+  .ann b { display: block; } .ann small { color: #96765a; }
   #tttGrid { display: grid; grid-template-columns: repeat(3, 80px); gap: 6px; justify-content: center; margin: 12px 0; }
-  #tttGrid button { width: 80px; height: 80px; font-size: 36px; background: #fffdf5; color: #3a2a1a; text-shadow: none; }
-  .quizOpt { display: block; width: 100%; margin: 6px 0; background: #f7ead0; color: #3a2a1a; text-align: left; text-shadow: none; }
-  .menuBtn { display: block; width: 100%; margin: 8px 0; background: #fffdf5; color: #3a2a1a; text-align: left; text-shadow: none; }
-  #toast { position: fixed; left: 50%; bottom: calc(20px + env(safe-area-inset-bottom)); transform: translateX(-50%); background: #3a2a1a; color: #f7ead0; padding: 12px 18px; border-radius: 4px; border: 3px solid #c47a4a; display: none; z-index: 20; max-width: 92vw; text-align: center; }
+  #tttGrid button { width: 80px; height: 80px; font-size: 36px; background: #fffdf7; color: #5d4630; border-radius: 14px; }
+  .quizOpt { display: block; width: 100%; margin: 6px 0; background: #f7ecd7; color: #5d4630; text-align: left; border-radius: 14px; }
+  .menuBtn { display: block; width: 100%; margin: 8px 0; background: #fffdf7; color: #5d4630; text-align: left; border-radius: 14px; }
+  #toast { position: fixed; left: 50%; bottom: calc(20px + env(safe-area-inset-bottom)); transform: translateX(-50%); background: rgba(67,48,31,.94); color: #f7ead0; padding: 12px 20px; border-radius: 999px; box-shadow: 0 10px 26px rgba(20,12,6,.35); display: none; z-index: 20; max-width: 92vw; text-align: center; }
   @media (pointer: coarse) { #joystick { display: block; } }
   @media (max-width: 640px) {
     h1 { font-size: 17px; } #topbar .lbl { display: none; } #topbar button { font-size: 20px; padding: 8px; }
     #topbar .info { font-size: 13px; } #chatLog { height: 72px; } .hint { display: none; }
-    #preview { width: 84px; height: auto; }
-    #login label { margin: 8px 0 3px; }
+    #preview { width: 96px; height: auto; }
+    #login label { margin: 9px 0 4px; }
     .card { padding: 12px; }
   }
   @media (min-width: 641px) { .modal { align-items: center; } }
@@ -84,7 +86,7 @@
   <div id="login" class="card">
     <h2>建立你的角色</h2>
     <canvas id="preview" width="120" height="150"></canvas>
-    <p style="color:#c47a4a;font-weight:bold;font-size:14px;margin:6px 0 0">↓ 往下滑，選膚色、髮型、上衣和配件 ↓</p>
+    <p style="color:#7d9b8a;font-weight:bold;font-size:14px;margin:6px 0 0">↓ 往下滑，選膚色、髮型、上衣和配件 ↓</p>
     <label>名字</label>
     <input id="nameInput" type="text" maxlength="12" placeholder="例如：阿慕" value="訪客">
     <label>膚色（6 種）</label><div class="swatches" id="skinSw"></div>
@@ -96,12 +98,12 @@
     <label>配件</label><div class="optRow" id="accRow"></div>
     <label>快速造型</label>
     <div class="presetRow" id="presetRow"></div>
-    <p style="color:#c47a4a;font-weight:bold;font-size:14px;margin:10px 0 0">↓ 往下滑，還有髮型、上衣、配件和快速造型 ↓</p>
+    <p style="color:#7d9b8a;font-weight:bold;font-size:14px;margin:10px 0 0">↓ 往下滑，還有髮型、上衣、配件和快速造型 ↓</p>
     <div class="enterBar">
       <button id="randomBtn">🎲 隨機造型</button>
       <button id="enterBtn">進入交誼廳</button>
     </div>
-    <p style="color:#8a7a63;font-size:13px">手機：左下搖桿移動，靠近物件會出現橘色「互動」按鈕；<br>點一下其他玩家可以打招呼、送愛心。電腦：WASD / 方向鍵移動，按 E 互動。</p>
+    <p style="color:#96765a;font-size:13px">手機：左下搖桿移動，靠近物件會出現陶土色「互動」按鈕；<br>點一下其他玩家可以打招呼、送愛心。電腦：WASD / 方向鍵移動，按 E 互動。</p>
   </div>
 
   <div id="game">
@@ -159,7 +161,7 @@
   <h2>⭕ 井字棋</h2><p id="tttStatus">兩位玩家，輪流下棋。</p>
   <div id="tttGrid"></div>
   <button id="tttJoin">加入對戰</button>
-  <button id="tttReset" style="background:#8a7a63">重置棋局</button>
+  <button id="tttReset" style="background:#a98a68">重置棋局</button>
 </div></div>
 
 <div class="modal" id="quizModal"><div class="box">
@@ -181,25 +183,25 @@
 
 <div class="modal" id="roomModal"><div class="box">
   <button class="closeBtn" data-close="roomModal">關閉</button>
-  <h2>🔒 私人聊天室 <span id="roomCount" style="font-size:14px;color:#8a7a63"></span></h2>
+  <h2>🔒 私人聊天室 <span id="roomCount" style="font-size:14px;color:#96765a"></span></h2>
   <div id="roomTabs" style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:8px"></div>
-  <p id="roomEmpty" style="color:#8a7a63">還沒有聊天室。靠近其他玩家，點一下他，選「開聊天室 / 邀請聊天」。</p>
+  <p id="roomEmpty" style="color:#96765a">還沒有聊天室。靠近其他玩家，點一下他，選「開聊天室 / 邀請聊天」。</p>
   <div id="roomBody" style="display:none">
     <p><b>成員：</b><span id="roomMembers"></span></p>
-    <div id="roomLog" style="height:180px;overflow-y:auto;background:#fff8ee;border:1px solid #c9b896;border-radius:8px;padding:8px;font-size:14px"></div>
+    <div id="roomLog" style="height:180px;overflow-y:auto;background:#fff8ee;border:1px solid #d8c6a8;border-radius:12px;padding:8px;font-size:14px"></div>
     <div style="display:flex;gap:8px;margin-top:8px">
       <input id="roomInput" type="text" maxlength="100" placeholder="只給這個聊天室的成員看…" style="flex:1;min-width:0">
       <button id="roomSend">送出</button>
     </div>
-    <button id="roomLeave" style="background:#b3402e;margin-top:10px">離開聊天室</button>
+    <button id="roomLeave" style="background:#b56a4e;margin-top:10px">離開聊天室</button>
   </div>
 </div></div>
 
 <div class="modal" id="roomInviteModal"><div class="box">
   <h2>🔒 聊天室邀請</h2>
   <p id="roomInviteText"></p>
-  <button id="roomAccept" style="background:#7a9a7a">接受加入</button>
-  <button id="roomDecline" style="background:#8a7a63">婉拒</button>
+  <button id="roomAccept" style="background:#7d9b8a">接受加入</button>
+  <button id="roomDecline" style="background:#a98a68">婉拒</button>
 </div></div>
 
 <div class="modal" id="snackModal"><div class="box">
@@ -265,91 +267,188 @@ $('randomBtn').onclick = () => {
 // 載入時就要把選角選項畫出來（之前漏了這兩行，選項會是空白的）
 renderPresetRow();
 refreshCreator();
-// ---------- 像素畫：低解析度離屏畫布再放大，imageSmoothing 關閉 ----------
-const LOW = { w: 400, h: 280 };
-const lowCv = document.createElement('canvas'); lowCv.width = LOW.w; lowCv.height = LOW.h;
-const low = lowCv.getContext('2d');
+// ---------- 溫暖咖啡廳現代風：高解析度扁平插畫（圓角、柔和陰影） ----------
 function shade(hex, amt) {
+  if (!/^#[0-9a-fA-F]{6}$/.test(hex || '')) return hex || '#888';
   const n = parseInt(hex.slice(1), 16);
   const r = Math.max(0, Math.min(255, (n >> 16) + amt));
   const g = Math.max(0, Math.min(255, ((n >> 8) & 255) + amt));
   const b = Math.max(0, Math.min(255, (n & 255) + amt));
   return `rgb(${r},${g},${b})`;
 }
-function px(c, x, y, w, h, col) { c.fillStyle = col; c.fillRect(Math.round(x), Math.round(y), Math.round(w), Math.round(h)); }
-function pbox(c, x, y, w, h, fill, outline) {
-  if (outline) { c.fillStyle = outline; c.fillRect(Math.round(x), Math.round(y), Math.round(w), Math.round(h)); }
-  c.fillStyle = fill; c.fillRect(Math.round(x + 1), Math.round(y + 1), Math.round(w - 2), Math.round(h - 2));
+function rr(c, x, y, w, h, r) {
+  const rad = Math.min(r, w / 2, h / 2);
+  c.beginPath();
+  c.moveTo(x + rad, y);
+  c.arcTo(x + w, y, x + w, y + h, rad);
+  c.arcTo(x + w, y + h, x, y + h, rad);
+  c.arcTo(x, y + h, x, y, rad);
+  c.arcTo(x, y, x + w, y, rad);
+  c.closePath();
 }
-function drawAvatar(c, p, x, y, s, bobY) {
+function ell(c, x, y, rx, ry, col, rot) {
+  c.save(); c.translate(x, y); if (rot) c.rotate(rot);
+  c.beginPath(); c.ellipse(0, 0, rx, ry, 0, 0, Math.PI * 2);
+  c.fillStyle = col; c.fill(); c.restore();
+}
+function softShadow(c, x, y, w, h, alpha) {
+  c.save();
+  c.beginPath(); c.ellipse(x, y, w / 2, h / 2, 0, 0, Math.PI * 2);
+  c.fillStyle = `rgba(59,38,20,${alpha == null ? 0.18 : alpha})`; c.fill();
+  c.restore();
+}
+// 角色：修長比例的現代扁平插畫。x,y 為身體中心（腳約在 y+30*s、頭頂約 y-38*s）
+function drawAvatar(c, p, x, y, s, bobY, moving, phase) {
   const hair = p.hair || '#3b2f2f', hs = p.hairStyle || 'short', ss = p.shirtStyle || 'tee', acc = p.accessory || 'none', pants = p.pants || '#2c3e50';
   const shirt = p.shirt || '#4a90d9', skin = p.color || '#f2c89b';
   const hat = acc === 'cap' ? 'cap' : acc === 'beanie' ? 'beanie' : (p.hat || 'none');
   const bob = bobY || 0;
+  const swing = moving ? Math.sin(phase || 0) : 0;
+  const hairDark = shade(hair, -28), hairLight = shade(hair, 34);
+  // 腳下柔和橢圓陰影（不隨 bob 移動）
+  softShadow(c, x, y + 31 * s, 34 * s, 9 * s, moving ? 0.16 : 0.2);
   c.save(); c.translate(x, y + bob); c.scale(s, s);
-  // 像素陰影
-  px(c, -9, 20, 18, 3, 'rgba(0,0,0,.28)');
-  // 腿 + 鞋（走路時左右腳交錯）
-  const step = bob !== 0 ? 2 : 0;
-  px(c, -7, 9, 6, 9, pants); px(c, 1, 9, 6, 9, pants);
-  px(c, -8, 17 + step, 8, 3, '#3a2a1a'); px(c, 0, 17 - step, 8, 3, '#3a2a1a');
-  px(c, -8, 17 + step, 8, 1, shade('#3a2a1a', 40)); px(c, 0, 17 - step, 8, 1, shade('#3a2a1a', 40));
-  // 手臂
-  px(c, -11, -3, 3, 10, shade(shirt, -25)); px(c, 8, -3, 3, 10, shade(shirt, -25));
-  px(c, -11, 5, 3, 3, skin); px(c, 8, 5, 3, 3, skin);
-  // 上衣（像素方塊 + 深色描邊 + 亮面）
-  pbox(c, -9, -5, 18, 14, shirt, '#3a2a1a');
-  px(c, -8, -4, 16, 2, shade(shirt, 28));
-  if (ss === 'polo') { px(c, -3, -5, 6, 3, '#fffdf5'); px(c, -1, -2, 2, 2, shade(shirt, -20)); }
-  if (ss === 'hoodie') { px(c, -6, 3, 12, 4, shade(shirt, -25)); px(c, -9, -8, 3, 4, shade(shirt, -15)); px(c, 6, -8, 3, 4, shade(shirt, -15)); }
-  if (ss === 'tee') { px(c, -2, 2, 4, 3, shade(shirt, -25)); }
-  // 頭：描邊 + 膚色 + 亮面
-  pbox(c, -8, -20, 16, 14, skin, '#3a2a1a');
-  px(c, -7, -19, 14, 2, shade(skin, 22));
-  // 眼睛 / 腮紅 / 嘴
-  px(c, -5, -15, 2, 3, '#222'); px(c, 3, -15, 2, 3, '#222');
-  px(c, -5, -14, 1, 1, '#fff'); px(c, 3, -14, 1, 1, '#fff');
-  px(c, -7, -12, 2, 2, 'rgba(220,90,90,.55)'); px(c, 5, -12, 2, 2, 'rgba(220,90,90,.55)');
-  px(c, -1, -9, 3, 1, '#8a4a2a');
-  // 髮型（像素髮絲：深色底 + 主色 + 亮色髮絲）
-  const dark = shade(hair, -35), light = shade(hair, 30);
-  if (hs === 'short') {
-    px(c, -8, -22, 16, 4, dark); px(c, -8, -22, 16, 2, hair); px(c, -5, -24, 10, 2, hair); px(c, -3, -22, 2, 2, light); px(c, 3, -22, 2, 2, light);
-    px(c, -8, -18, 2, 5, hair); px(c, 6, -18, 2, 5, hair);
+  c.lineCap = 'round'; c.lineJoin = 'round';
+  // 後層頭髮（長髮／鮑伯／馬尾先畫在身體後面）
+  if (hs === 'long') {
+    c.fillStyle = hairDark; rr(c, -14, -30, 28, 44, 13); c.fill();
+    c.fillStyle = hair; rr(c, -13, -31, 26, 42, 12); c.fill();
   } else if (hs === 'bob') {
-    px(c, -9, -23, 18, 5, dark); px(c, -9, -23, 18, 3, hair); px(c, -9, -18, 3, 10, hair); px(c, 6, -18, 3, 10, hair);
-    px(c, -5, -23, 3, 2, light); px(c, -9, -16, 1, 6, dark); px(c, 8, -16, 1, 6, dark);
-  } else if (hs === 'long') {
-    px(c, -9, -23, 18, 5, dark); px(c, -9, -23, 18, 3, hair); px(c, -9, -18, 3, 16, hair); px(c, 6, -18, 3, 16, hair);
-    px(c, -9, -4, 3, 3, dark); px(c, 6, -4, 3, 3, dark); px(c, -5, -23, 3, 2, light);
-  } else if (hs === 'bun') {
-    px(c, -8, -22, 16, 4, dark); px(c, -8, -22, 16, 2, hair); px(c, -3, -27, 6, 5, hair); px(c, -4, -28, 8, 2, dark); px(c, -2, -26, 2, 2, light);
+    c.fillStyle = hair; rr(c, -14.5, -31, 29, 27, 13); c.fill();
   } else if (hs === 'ponytail') {
-    px(c, -8, -22, 16, 4, dark); px(c, -8, -22, 16, 2, hair); px(c, 7, -20, 4, 12, hair); px(c, 7, -20, 4, 2, dark); px(c, 8, -12, 2, 5, light);
-  } else if (hs === 'curly') {
-    [[-6, -24], [0, -25], [6, -24], [-8, -20], [5, -20], [-4, -21], [2, -22]].forEach(([hx, hy]) => { px(c, hx, hy, 4, 4, hair); px(c, hx, hy, 4, 1, light); });
-    px(c, -8, -19, 2, 4, hair); px(c, 6, -19, 2, 4, hair);
+    c.save(); c.translate(12, -22); c.rotate(0.32 + swing * 0.06);
+    c.fillStyle = hair; c.beginPath(); c.ellipse(0, 11, 5.5, 14, 0, 0, Math.PI * 2); c.fill();
+    c.fillStyle = hairLight; c.beginPath(); c.ellipse(-1.5, 8, 2, 9, 0, 0, Math.PI * 2); c.fill();
+    c.restore();
   }
-  // 配件
-  if (hat === 'cap') { px(c, -8, -23, 16, 4, '#b3402e'); px(c, -8, -23, 16, 1, '#e74c3c'); px(c, -1, -20, 12, 2, '#b3402e'); }
-  if (hat === 'beanie') { px(c, -8, -23, 16, 5, '#2c3e50'); px(c, -8, -23, 16, 1, '#5d6d7e'); px(c, -3, -25, 6, 2, '#e74c3c'); }
-  if (acc === 'headband') { px(c, -8, -21, 16, 2, '#e74c3c'); px(c, -2, -22, 4, 1, '#f1c40f'); }
-  if (acc === 'glasses') { px(c, -6, -16, 5, 4, 'rgba(255,255,255,.25)'); px(c, 1, -16, 5, 4, 'rgba(255,255,255,.25)'); px(c, -6, -16, 5, 1, '#222'); px(c, -6, -12, 5, 1, '#222'); px(c, -6, -16, 1, 4, '#222'); px(c, 1, -16, 5, 1, '#222'); px(c, 1, -12, 5, 1, '#222'); px(c, 5, -16, 1, 4, '#222'); px(c, -1, -14, 2, 1, '#222'); }
-  if (acc === 'earrings') { px(c, -9, -11, 2, 2, '#f1c40f'); px(c, 7, -11, 2, 2, '#f1c40f'); }
+  // 腿（走路交錯擺動）＋鞋
+  const legL = swing * 4, legR = -swing * 4;
+  c.strokeStyle = pants; c.lineWidth = 7;
+  c.beginPath(); c.moveTo(-5, 12); c.lineTo(-5 + legL * 0.5, 25 - Math.max(0, legL) * 0.35); c.stroke();
+  c.beginPath(); c.moveTo(5, 12); c.lineTo(5 + legR * 0.5, 25 - Math.max(0, legR) * 0.35); c.stroke();
+  c.strokeStyle = shade(pants, -18); c.lineWidth = 7;
+  c.beginPath(); c.moveTo(-5, 12); c.lineTo(-5 + legL * 0.5, 18); c.stroke();
+  ell(c, -5 + legL * 0.6, 28.5 - Math.max(0, legL) * 0.35, 5.5, 3, '#5d4630');
+  ell(c, 5 + legR * 0.6, 28.5 - Math.max(0, legR) * 0.35, 5.5, 3, '#5d4630');
+  ell(c, -6.5 + legL * 0.6, 27.5 - Math.max(0, legL) * 0.35, 3, 1.4, '#8a6a4a');
+  ell(c, 3.5 + legR * 0.6, 27.5 - Math.max(0, legR) * 0.35, 3, 1.4, '#8a6a4a');
+  // 連帽衫的帽子（身體後方）
+  if (ss === 'hoodie') { c.fillStyle = shade(shirt, -22); c.beginPath(); c.ellipse(0, -9, 11, 7, 0, Math.PI, Math.PI * 2); c.fill(); }
+  // 手臂（袖子＋手，走路與腿反向擺動）
+  const armL = -swing * 3.5, armR = swing * 3.5;
+  c.strokeStyle = shade(shirt, -14); c.lineWidth = 6.5;
+  c.beginPath(); c.moveTo(-10, -4); c.lineTo(-13 + armL * 0.5, 8 + Math.abs(armL) * 0.2); c.stroke();
+  c.beginPath(); c.moveTo(10, -4); c.lineTo(13 + armR * 0.5, 8 + Math.abs(armR) * 0.2); c.stroke();
+  ell(c, -13 + armL * 0.5, 10 + Math.abs(armL) * 0.2, 3.2, 3.2, skin);
+  ell(c, 13 + armR * 0.5, 10 + Math.abs(armR) * 0.2, 3.2, 3.2, skin);
+  // 上衣：圓角軀幹＋下擺＋領口細節
+  c.fillStyle = shirt; rr(c, -11, -9, 22, 23, 7); c.fill();
+  c.fillStyle = shade(shirt, 20); rr(c, -11, -9, 22, 6, 3); c.fill();
+  c.fillStyle = shade(shirt, -18); rr(c, -11, 10, 22, 4, 2); c.fill();
+  if (ss === 'tee') {
+    c.strokeStyle = shade(shirt, -26); c.lineWidth = 2;
+    c.beginPath(); c.arc(0, -9, 5, 0.15 * Math.PI, 0.85 * Math.PI); c.stroke();
+    ell(c, 0, 3, 3.4, 3.4, shade(shirt, -16));
+  } else if (ss === 'polo') {
+    c.fillStyle = '#fffaf0';
+    c.beginPath(); c.moveTo(-5, -9); c.lineTo(0, -3); c.lineTo(5, -9); c.lineTo(2.5, -9); c.lineTo(0, -5.5); c.lineTo(-2.5, -9); c.closePath(); c.fill();
+    ell(c, 0, 0, 1.2, 1.2, shade(shirt, -35)); ell(c, 0, 4, 1.2, 1.2, shade(shirt, -35));
+  } else if (ss === 'hoodie') {
+    c.strokeStyle = '#fffaf0'; c.lineWidth = 1.6;
+    c.beginPath(); c.moveTo(-3, -7); c.lineTo(-3.5, -1); c.moveTo(3, -7); c.lineTo(3.5, -1); c.stroke();
+    c.fillStyle = shade(shirt, -16); rr(c, -7, 5, 14, 7, 3); c.fill();
+  }
+  // 脖子＋頭（圓形）
+  c.fillStyle = shade(skin, -12); rr(c, -3.5, -14, 7, 7, 3); c.fill();
+  ell(c, -13, -19, 3, 3.6, skin); ell(c, 13, -19, 3, 3.6, skin);
+  c.fillStyle = skin; c.beginPath(); c.arc(0, -20, 13.5, 0, Math.PI * 2); c.fill();
+  ell(c, -4, -27, 7, 4.5, shade(skin, 16));
+  // 臉：眼睛、眉毛、微笑、淡腮紅
+  ell(c, -4.8, -19.5, 1.5, 2.1, '#33302e'); ell(c, 4.8, -19.5, 1.5, 2.1, '#33302e');
+  ell(c, -4.3, -20.3, 0.55, 0.7, '#fff'); ell(c, 5.3, -20.3, 0.55, 0.7, '#fff');
+  c.strokeStyle = shade(hair, -10); c.lineWidth = 1.3;
+  c.beginPath(); c.arc(-4.8, -22.5, 2.4, Math.PI * 1.15, Math.PI * 1.85); c.stroke();
+  c.beginPath(); c.arc(4.8, -22.5, 2.4, Math.PI * 1.15, Math.PI * 1.85); c.stroke();
+  c.strokeStyle = '#9a5a44'; c.lineWidth = 1.5;
+  c.beginPath(); c.arc(0, -15.5, 3.2, Math.PI * 0.2, Math.PI * 0.8); c.stroke();
+  ell(c, -8.6, -15.8, 2.6, 1.5, 'rgba(224,150,130,.38)');
+  ell(c, 8.6, -15.8, 2.6, 1.5, 'rgba(224,150,130,.38)');
+  // 前層髮型（分層＋亮面髮絲）
+  function fringe() {
+    c.fillStyle = hair;
+    c.beginPath(); c.arc(0, -21, 13.8, Math.PI * 1.02, Math.PI * 1.98);
+    c.quadraticCurveTo(7, -27, 0, -25.5); c.quadraticCurveTo(-7, -27, -13.8, -21.5); c.closePath(); c.fill();
+    c.strokeStyle = hairLight; c.lineWidth = 1.8;
+    c.beginPath(); c.arc(-3, -26, 7, Math.PI * 1.15, Math.PI * 1.55); c.stroke();
+  }
+  if (hs === 'short') {
+    fringe();
+    ell(c, -12.5, -22, 3, 5, hair); ell(c, 12.5, -22, 3, 5, hair);
+  } else if (hs === 'bob') {
+    fringe();
+    c.fillStyle = hair; rr(c, -14.5, -26, 5, 17, 2.5); c.fill(); rr(c, 9.5, -26, 5, 17, 2.5); c.fill();
+    c.strokeStyle = hairLight; c.lineWidth = 1.6;
+    c.beginPath(); c.moveTo(-12, -22); c.lineTo(-12, -12); c.stroke();
+  } else if (hs === 'long') {
+    fringe();
+    c.fillStyle = hair; rr(c, -14, -26, 5, 26, 2.5); c.fill(); rr(c, 9, -26, 5, 26, 2.5); c.fill();
+    c.strokeStyle = hairLight; c.lineWidth = 1.6;
+    c.beginPath(); c.moveTo(-11.5, -22); c.lineTo(-11.5, -2); c.stroke();
+  } else if (hs === 'bun') {
+    fringe();
+    ell(c, 0, -35.5, 6.5, 6, hair); ell(c, -2, -37.5, 3, 2.2, hairLight);
+    ell(c, 0, -30.5, 3.4, 1.8, '#c07a56');
+  } else if (hs === 'ponytail') {
+    fringe();
+    ell(c, 11.5, -27, 3.2, 3.2, '#c07a56');
+  } else if (hs === 'curly') {
+    [[-9, -29], [-3, -32], [4, -32], [10, -28], [-12, -23], [12, -22], [-6, -27], [6, -27], [0, -29]].forEach(([hx, hy]) => {
+      ell(c, hx, hy, 5, 4.6, hair); ell(c, hx - 1.4, hy - 1.4, 2, 1.5, hairLight);
+    });
+  }
+  // 配件（柔和色，不用飽和亮色）
+  if (hat === 'cap') {
+    c.fillStyle = '#b56a4e'; c.beginPath(); c.arc(0, -24, 13.6, Math.PI, Math.PI * 2); c.fill();
+    c.fillStyle = '#c07a56'; c.beginPath(); c.ellipse(7, -24.5, 12, 3.2, 0, 0, Math.PI * 2); c.fill();
+    ell(c, 0, -37, 2.4, 1.8, '#8a5a2b');
+  }
+  if (hat === 'beanie') {
+    c.fillStyle = '#7d9b8a'; c.beginPath(); c.arc(0, -23.5, 13.8, Math.PI, Math.PI * 2); c.fill();
+    c.fillStyle = '#6f8f7d'; rr(c, -13.8, -25.5, 27.6, 4.5, 2.2); c.fill();
+    ell(c, 0, -37.5, 4, 3.6, '#f3e8d2');
+  }
+  if (acc === 'headband') {
+    c.strokeStyle = '#c07a56'; c.lineWidth = 3.4;
+    c.beginPath(); c.arc(0, -20.5, 13.2, Math.PI * 1.08, Math.PI * 1.92); c.stroke();
+    ell(c, 9, -30, 3, 2.2, '#e3b7a0', 0.5);
+  }
+  if (acc === 'glasses') {
+    c.strokeStyle = '#43301f'; c.lineWidth = 1.7;
+    c.beginPath(); c.arc(-5, -19.5, 4.4, 0, Math.PI * 2); c.stroke();
+    c.beginPath(); c.arc(5, -19.5, 4.4, 0, Math.PI * 2); c.stroke();
+    c.beginPath(); c.moveTo(-0.6, -20); c.lineTo(0.6, -20); c.moveTo(-9.4, -20); c.lineTo(-13, -21); c.moveTo(9.4, -20); c.lineTo(13, -21); c.stroke();
+    ell(c, -6.4, -21, 1.6, 2.4, 'rgba(255,255,255,.28)', 0.5);
+  }
+  if (acc === 'earrings') { ell(c, -13.4, -15.5, 1.7, 2.2, '#d9a441'); ell(c, 13.4, -15.5, 1.7, 2.2, '#d9a441'); }
   c.restore();
 }
 function drawPreview() {
-  const pc = $('preview').getContext('2d');
-  const tmp = document.createElement('canvas'); tmp.width = 36; tmp.height = 52;
-  const tc = tmp.getContext('2d'); tc.imageSmoothingEnabled = false;
-  drawAvatar(tc, picked, 18, 30, 1, 0);
-  pc.imageSmoothingEnabled = false; pc.clearRect(0, 0, 120, 150);
-  pc.drawImage(tmp, 24, 14, 72, 104);
+  const pv = $('preview'); const pc = pv.getContext('2d');
+  if (!pc) return;
+  pc.clearRect(0, 0, pv.width, pv.height);
+  // 預覽小場景：牆面暖光＋木地板，讓角色像站在咖啡廳裡
+  const g = pc.createLinearGradient(0, 0, 0, pv.height);
+  g.addColorStop(0, '#f7ecd7'); g.addColorStop(0.72, '#eee3cb'); g.addColorStop(0.73, '#b07a4a'); g.addColorStop(1, '#9c6a3e');
+  pc.fillStyle = g; pc.fillRect(0, 0, pv.width, pv.height);
+  ell(pc, pv.width / 2, 34, 34, 22, 'rgba(243,217,167,.55)');
+  pc.strokeStyle = 'rgba(93,70,48,.18)'; pc.lineWidth = 1;
+  for (let y = pv.height * 0.78; y < pv.height; y += 9) { pc.beginPath(); pc.moveTo(0, y); pc.lineTo(pv.width, y); pc.stroke(); }
+  drawAvatar(pc, picked, pv.width / 2, 84, 1.55, 0, false, 0);
 }
 const EMOTE_LABEL = { wave: '揮手', dance: '跳舞', heart: '愛心', laugh: '大笑', clap: '拍手' };
 const EMOTE_ICON = { wave: '👋', dance: '💃', heart: '❤️', laugh: '😂', clap: '👏' };
 
-// ---------- 連線狀態（像素版重繪時遺漏宣告會導致整支程式在載入時就停住，務必保留） ----------
+// ---------- 連線狀態（重繪時遺漏宣告會導致整支程式在載入時就停住，務必保留） ----------
 let ws = null, myId = null, myName = '';
 const players = new Map();
 let bulletin = [];
@@ -370,7 +469,7 @@ function renderRooms() {
   $('roomBody').style.display = myRooms.size && activeRoomId ? 'block' : 'none';
   myRooms.forEach(r => {
     const b = document.createElement('button'); b.type = 'button'; b.textContent = r.name; b.className = r.id === activeRoomId ? 'sel' : '';
-    b.style.background = r.id === activeRoomId ? '#c47a4a' : '#fdf3e3'; b.style.color = r.id === activeRoomId ? '#fff' : '#333';
+    b.style.background = r.id === activeRoomId ? '#7d9b8a' : '#fdf3e3'; b.style.color = r.id === activeRoomId ? '#fffaf0' : '#5d4630';
     b.onclick = () => { activeRoomId = r.id; renderRooms(); };
     tabs.appendChild(b);
   });
@@ -592,134 +691,256 @@ const ZONES = {
 function draw() {
   const dpr = Math.min(2, window.devicePixelRatio || 1);
   const r = cv.getBoundingClientRect(); const v = viewTransform();
-  // --- 低解析度像素世界 ---
-  low.imageSmoothingEnabled = false;
-  low.clearRect(0, 0, LOW.w, LOW.h);
-  // 木地板：深棕底 + 錯縫木板 + 淡淡木紋
-  low.fillStyle = '#a06a35'; low.fillRect(0, 0, LOW.w, LOW.h);
-  const plankCols = ['#9a6b3a', '#a1763f', '#8a5a2b', '#96683a'];
-  for (let row = 0; row < 40; row++) {
-    const y = 31 + row * 7;
-    for (let col = -1; col < 9; col++) {
-      const off = (row % 2) * 25;
-      const x = col * 50 + off;
-      low.fillStyle = plankCols[(row * 7 + col * 13 + 40) % 4];
-      low.fillRect(x, y, 50, 7);
-      low.fillStyle = 'rgba(0,0,0,.12)'; low.fillRect(x, y + 5, 50, 1);
-      if ((row * 3 + col) % 5 === 0) { low.fillStyle = 'rgba(90,50,20,.35)'; low.fillRect(x + 12, y + 2, 4, 2); }
-    }
-    low.fillStyle = '#6b4423'; low.fillRect(0, y, LOW.w, 1);
-  }
-  // 奶油磚牆 + 深木踢腳 + 燈串
-  low.fillStyle = '#e8dcc3'; low.fillRect(0, 0, LOW.w, 31);
-  low.fillStyle = '#c9b896';
-  for (let y = 0; y < 31; y += 7) for (let x = ((y / 7) % 2) * 14; x < LOW.w; x += 28) low.fillRect(x, y, 1, 7);
-  for (let y = 6; y < 31; y += 7) low.fillRect(0, y, LOW.w, 1);
-  low.fillStyle = '#7a4a21'; low.fillRect(0, 28, LOW.w, 3);
-  low.fillStyle = '#3a2a1a';
-  for (let x = 10; x < LOW.w; x += 26) { low.fillRect(x, 6, 1, 4); low.fillStyle = '#f7ead0'; low.fillRect(x - 1, 10, 4, 4); low.fillStyle = '#fff8ee'; low.fillRect(x, 11, 2, 2); low.fillStyle = '#3a2a1a'; }
-  // 公布欄（軟木 + 白紙）
-  pbox(low, 168, 5, 64, 22, '#c89b6a', '#7a4a21');
-  [[174, 9], [188, 8], [202, 10], [216, 9], [180, 17], [200, 17]].forEach(([x, y]) => { low.fillStyle = '#fffdf5'; low.fillRect(x, y, 7, 8); low.fillStyle = '#c47a4a'; low.fillRect(x + 3, y - 1, 2, 2); });
-  // 中央地毯（菱格紋）
-  low.fillStyle = '#7a9a7a'; low.fillRect(150, 105, 100, 55);
-  low.fillStyle = '#93ad93';
-  for (let i = 0; i < 5; i++) for (let j = 0; j < 3; j++) { const x = 158 + i * 18, y = 112 + j * 16; low.fillRect(x + 4, y, 6, 2); low.fillRect(x + 2, y + 2, 10, 2); low.fillRect(x + 4, y + 4, 6, 2); }
-  low.fillStyle = '#5f7d5f'; low.fillRect(150, 105, 100, 2); low.fillRect(150, 158, 100, 2);
-  // 休息區：芥末黃沙發 + 咖啡桌 + 杯子
-  pbox(low, 12, 58, 26, 48, '#7a9a7a', '#3a2a1a'); pbox(low, 16, 62, 18, 12, '#93ad93', '#3a2a1a');
-  low.fillStyle = '#7a9a7a'; low.fillRect(28, 66, 6, 6); low.fillStyle = '#c47a4a'; low.fillRect(16, 88, 8, 8);
-  pbox(low, 46, 78, 34, 18, '#7a4a21', '#3a2a1a'); low.fillStyle = '#a06a35'; low.fillRect(48, 80, 30, 4);
-  low.fillStyle = '#fffdf5'; low.fillRect(54, 84, 5, 4); low.fillStyle = '#7a9a7a'; low.fillRect(66, 84, 5, 5);
-  // 盆栽（左上、右下）
-  [[14, 34], [372, 232]].forEach(([x, y]) => {
-    pbox(low, x, y + 10, 14, 10, '#b3402e', '#3a2a1a');
-    low.fillStyle = '#7a9a7a'; low.fillRect(x - 2, y, 18, 4); low.fillRect(x + 1, y - 4, 12, 4); low.fillRect(x + 4, y - 8, 6, 4);
-    low.fillStyle = '#93ad93'; low.fillRect(x + 2, y - 3, 4, 3); low.fillRect(x + 8, y + 1, 4, 3);
-  });
-  // 遊戲區：青綠遊戲機 + 井字棋桌 + 問答機
-  pbox(low, 366, 62, 24, 44, '#8a5a2b', '#3a2a1a'); low.fillStyle = '#3a2a1a'; low.fillRect(369, 66, 18, 16); low.fillStyle = '#f7ead0'; low.fillRect(372, 69, 4, 4); low.fillRect(380, 69, 4, 4);
-  low.fillStyle = '#c47a4a'; low.fillRect(372, 88, 4, 4); low.fillStyle = '#f7ead0'; low.fillRect(380, 88, 4, 4);
-  pbox(low, 296, 92, 52, 26, '#7a4a21', '#3a2a1a'); low.fillStyle = '#fffdf5'; low.fillRect(300, 96, 44, 18);
-  low.fillStyle = '#3a2a1a'; low.fillRect(314, 96, 1, 18); low.fillRect(329, 96, 1, 18); low.fillRect(300, 102, 44, 1); low.fillRect(300, 108, 44, 1);
-  low.fillStyle = '#7a9a7a'; low.fillRect(303, 98, 6, 3); low.fillStyle = '#b3402e'; low.fillRect(318, 104, 6, 3);
-  pbox(low, 296, 148, 52, 26, '#8a5a2b', '#3a2a1a'); low.fillStyle = '#fffdf5'; low.fillRect(302, 153, 40, 12); low.fillStyle = '#c47a4a'; low.fillRect(306, 156, 6, 6); low.fillStyle = '#7a9a7a'; low.fillRect(318, 156, 14, 2); low.fillRect(318, 160, 10, 2);
-  // 舞池（紫 / 青格子）
-  for (let i = 0; i < 4; i++) for (let j = 0; j < 2; j++) { low.fillStyle = (i + j) % 2 === 0 ? '#8a5a2b' : '#7a9a7a'; low.fillRect(160 + i * 20, 200 + j * 25, 20, 25); }
-  low.fillStyle = 'rgba(255,255,255,.25)'; low.fillRect(160, 200, 80, 3); low.fillRect(160, 222, 80, 3);
-  low.fillStyle = '#3a2a1a'; low.fillRect(160, 200, 80, 1); low.fillRect(160, 249, 80, 1);
-  // 點心吧（木櫃台 + 罐子 + 可頌）
-  pbox(low, 298, 220, 72, 28, '#a06a35', '#3a2a1a'); low.fillStyle = '#c89b6a'; low.fillRect(300, 222, 68, 6);
-  low.fillStyle = '#fffdf5'; low.fillRect(306, 230, 8, 10); low.fillStyle = '#c47a4a'; low.fillRect(308, 232, 4, 6);
-  low.fillStyle = '#c47a4a'; low.fillRect(322, 232, 10, 5); low.fillStyle = '#8a5226'; low.fillRect(324, 230, 6, 2);
-  low.fillStyle = '#fffdf5'; low.fillRect(344, 230, 8, 10); low.fillStyle = '#3a2a1a'; low.fillRect(346, 232, 4, 4);
-  // 拍照點（相框背景 + 相機）
-  pbox(low, 34, 168, 72, 44, '#e8dcc3', '#3a2a1a'); low.fillStyle = '#a8b89a'; low.fillRect(38, 172, 64, 28);
-  low.fillStyle = '#fffdf5'; low.fillRect(44, 176, 10, 8); low.fillStyle = '#c47a4a'; low.fillRect(62, 182, 12, 12);
-  low.fillStyle = '#3a2a1a'; low.fillRect(38, 202, 64, 2);
-  // 服務台（木櫃台 + 服務鈴 + 咖啡機）
-  pbox(low, 40, 228, 90, 26, '#7a4a21', '#3a2a1a'); low.fillStyle = '#c89b6a'; low.fillRect(42, 230, 86, 5);
-  low.fillStyle = '#c47a4a'; low.fillRect(78, 236, 8, 5); low.fillStyle = '#3a2a1a'; low.fillRect(81, 234, 2, 2);
-  low.fillStyle = '#8a5a2b'; low.fillRect(104, 234, 12, 14); low.fillStyle = '#fffdf5'; low.fillRect(106, 236, 8, 5);
-  // 求助信標（像素紅鑽）
-  const now0 = Date.now();
-  if (beacon && now0 < beacon.until) {
-    const bx = beacon.x / 2, by = beacon.y / 2 - 16;
-    const s = 5 + Math.sin(now0 / 200) * 1;
-    low.fillStyle = '#b3402e'; low.fillRect(bx - s, by - 2, s * 2, 4); low.fillRect(bx - 2, by - s, 4, s * 2);
-    low.fillStyle = '#fff'; low.fillRect(bx - 1, by - 1, 2, 2);
-  }
-  // 玩家（像素精靈，低解析度）
   const now = Date.now();
+  ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  ctx.clearRect(0, 0, r.width, r.height);
+  ctx.fillStyle = '#332619'; ctx.fillRect(0, 0, r.width, r.height);
+  ctx.save(); ctx.translate(v.ox, v.oy); ctx.scale(v.s, v.s);
+  ctx.lineCap = 'round'; ctx.lineJoin = 'round';
+  // ---- 深暖木地板：木板條＋細木紋（色差小） ----
+  ctx.fillStyle = '#a67142'; ctx.fillRect(0, 0, WORLD.w, WORLD.h);
+  const plankCols = ['#ad7847', '#a67142', '#a26c3e', '#ab7444'];
+  for (let row = 0; row < 18; row++) {
+    const y = 62 + row * 28;
+    if (y > WORLD.h) break;
+    for (let col = -1; col < 5; col++) {
+      const x = col * 200 + (row % 2) * 100;
+      ctx.fillStyle = plankCols[(row * 2 + col + 8) % 4];
+      ctx.fillRect(x, y, 200, 28);
+      ctx.strokeStyle = 'rgba(93,58,28,.16)'; ctx.lineWidth = 1;
+      ctx.beginPath();
+      ctx.moveTo(x + 18, y + 9); ctx.bezierCurveTo(x + 70, y + 6, x + 130, y + 12, x + 182, y + 8);
+      ctx.moveTo(x + 30, y + 19); ctx.bezierCurveTo(x + 90, y + 22, x + 140, y + 16, x + 188, y + 20);
+      ctx.stroke();
+      ctx.fillStyle = 'rgba(79,48,22,.35)'; ctx.fillRect(x, y, 1.5, 28);
+    }
+    ctx.fillStyle = 'rgba(79,48,22,.4)'; ctx.fillRect(0, y, WORLD.w, 1.5);
+  }
+  // ---- 米白牆＋窗戶暖光＋吊燈 ----
+  const wallG = ctx.createLinearGradient(0, 0, 0, 62);
+  wallG.addColorStop(0, '#faf0dc'); wallG.addColorStop(1, '#f0e1c6');
+  ctx.fillStyle = wallG; ctx.fillRect(0, 0, WORLD.w, 62);
+  function window_(x) {
+    ctx.fillStyle = '#8a5a2b'; rr(ctx, x, 8, 92, 42, 10); ctx.fill();
+    const wg = ctx.createLinearGradient(0, 8, 0, 50);
+    wg.addColorStop(0, '#f6dfae'); wg.addColorStop(1, '#eecf9b');
+    ctx.fillStyle = wg; rr(ctx, x + 4, 12, 84, 34, 7); ctx.fill();
+    ctx.strokeStyle = 'rgba(138,90,43,.55)'; ctx.lineWidth = 3;
+    ctx.beginPath(); ctx.moveTo(x + 46, 12); ctx.lineTo(x + 46, 46); ctx.moveTo(x + 4, 29); ctx.lineTo(x + 88, 29); ctx.stroke();
+    ell(ctx, x + 24, 22, 12, 6, 'rgba(255,250,240,.5)');
+  }
+  window_(56); window_(652);
+  ctx.fillStyle = '#7a4a21'; ctx.fillRect(0, 58, WORLD.w, 4);
+  // 吊燈柔光（燈罩小面積陶土／奶油色）
+  [190, 400, 610].forEach((x, i) => {
+    const glow = ctx.createRadialGradient(x, 84, 4, x, 84, 74);
+    glow.addColorStop(0, 'rgba(246,223,174,.42)'); glow.addColorStop(1, 'rgba(246,223,174,0)');
+    ctx.fillStyle = glow; ctx.beginPath(); ctx.arc(x, 84, 74, 0, Math.PI * 2); ctx.fill();
+    ctx.strokeStyle = 'rgba(93,70,48,.7)'; ctx.lineWidth = 2;
+    ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, 66); ctx.stroke();
+    ctx.fillStyle = i === 1 ? '#c07a56' : '#e3c188';
+    ctx.beginPath(); ctx.arc(x, 78, 15, Math.PI, Math.PI * 2); ctx.closePath(); ctx.fill();
+    ell(ctx, x, 79, 7, 3.4, '#fff3d6');
+  });
+  // ---- 公布欄（軟木＋紙張，位置不變 336,10 128×44） ----
+  softShadow(ctx, 400, 56, 132, 10, 0.14);
+  ctx.fillStyle = '#8a5a2b'; rr(ctx, 336, 10, 128, 44, 8); ctx.fill();
+  ctx.fillStyle = '#c9a06b'; rr(ctx, 341, 15, 118, 34, 5); ctx.fill();
+  [[348, 20, '#fffdf5'], [376, 18, '#f3e8d2'], [404, 21, '#e4ead9'], [432, 19, '#fffdf5'], [362, 34, '#f6e3d3'], [402, 35, '#fffdf5']].forEach(([x, y, col]) => {
+    ctx.fillStyle = col; rr(ctx, x, y, 17, 13, 2); ctx.fill();
+    ctx.strokeStyle = 'rgba(93,70,48,.35)'; ctx.lineWidth = 1;
+    ctx.beginPath(); ctx.moveTo(x + 3, y + 5); ctx.lineTo(x + 14, y + 5); ctx.moveTo(x + 3, y + 9); ctx.lineTo(x + 11, y + 9); ctx.stroke();
+    ell(ctx, x + 8.5, y + 1.5, 2, 2, '#b56a4e');
+  });
+  // ---- 中央地毯（米白＋莫蘭迪綠細邊，300,210 200×110） ----
+  softShadow(ctx, 400, 322, 204, 14, 0.12);
+  ctx.fillStyle = '#f1e6cf'; rr(ctx, 300, 210, 200, 110, 16); ctx.fill();
+  ctx.strokeStyle = '#a9bda6'; ctx.lineWidth = 3; rr(ctx, 308, 218, 184, 94, 12); ctx.stroke();
+  ctx.strokeStyle = 'rgba(169,189,166,.45)'; ctx.lineWidth = 1.5; rr(ctx, 318, 228, 164, 74, 9); ctx.stroke();
+  for (let i = 0; i < 5; i++) for (let j = 0; j < 3; j++) {
+    const x = 340 + i * 30, y = 242 + j * 24;
+    ctx.save(); ctx.translate(x, y); ctx.rotate(Math.PI / 4);
+    ctx.fillStyle = 'rgba(143,169,152,.32)'; ctx.fillRect(-4, -4, 8, 8); ctx.restore();
+  }
+  // ---- 休息區：莫蘭迪綠沙發＋靠枕（24,116 52×96）＋咖啡桌 ----
+  softShadow(ctx, 52, 216, 66, 14, 0.2);
+  ctx.fillStyle = '#7d9b8a'; rr(ctx, 24, 116, 54, 98, 16); ctx.fill();
+  ctx.fillStyle = '#8fa998'; rr(ctx, 30, 122, 42, 40, 12); ctx.fill(); rr(ctx, 30, 166, 42, 40, 12); ctx.fill();
+  ctx.strokeStyle = 'rgba(95,125,108,.65)'; ctx.lineWidth = 2;
+  ctx.beginPath(); ctx.moveTo(32, 164); ctx.lineTo(70, 164); ctx.stroke();
+  ctx.fillStyle = '#6f8f7d'; rr(ctx, 20, 128, 13, 72, 6); ctx.fill(); rr(ctx, 69, 128, 13, 72, 6); ctx.fill();
+  ctx.save(); ctx.translate(52, 140); ctx.rotate(-0.18); ctx.fillStyle = '#f3e8d2'; rr(ctx, -12, -12, 24, 24, 6); ctx.fill(); ctx.restore();
+  ctx.save(); ctx.translate(52, 188); ctx.rotate(0.15); ctx.fillStyle = '#d9a184'; rr(ctx, -11, -11, 22, 22, 6); ctx.fill(); ctx.restore();
+  softShadow(ctx, 126, 198, 76, 12, 0.18);
+  ctx.fillStyle = '#7a4a21'; ctx.beginPath(); ctx.ellipse(126, 180, 36, 20, 0, 0, Math.PI * 2); ctx.fill();
+  ctx.fillStyle = '#96683a'; ctx.beginPath(); ctx.ellipse(126, 176, 36, 20, 0, 0, Math.PI * 2); ctx.fill();
+  ell(ctx, 112, 174, 7, 5, '#fffdf5'); ell(ctx, 112, 173, 4.5, 3, '#8a5a2b');
+  ctx.fillStyle = '#8fa998'; rr(ctx, 130, 168, 16, 11, 2); ctx.fill();
+  ctx.fillStyle = '#f3e8d2'; rr(ctx, 132, 170, 12, 2, 1); ctx.fill();
+  // 小書架（休息區旁裝飾，不擋互動點）
+  ctx.fillStyle = '#8a5a2b'; rr(ctx, 24, 238, 58, 44, 6); ctx.fill();
+  ctx.fillStyle = '#6b4423'; rr(ctx, 29, 243, 48, 15, 3); ctx.fill(); rr(ctx, 29, 262, 48, 15, 3); ctx.fill();
+  [['#8fa998', 33], ['#d9a184', 41], ['#f3e8d2', 49], ['#a98a68', 57]].forEach(([col, x]) => { ctx.fillStyle = col; rr(ctx, x, 245, 6, 12, 1.5); ctx.fill(); });
+  [['#f3e8d2', 35], ['#8fa998', 44], ['#c07a56', 53]].forEach(([col, x]) => { ctx.fillStyle = col; rr(ctx, x, 264, 7, 12, 1.5); ctx.fill(); });
+  // ---- 綠植（柔和綠葉＋陶土盆） ----
+  function plant(x, y, s) {
+    softShadow(ctx, x, y + 24 * s, 34 * s, 8 * s, 0.16);
+    ctx.fillStyle = '#b56a4e';
+    ctx.beginPath(); ctx.moveTo(x - 13 * s, y + 6 * s); ctx.lineTo(x + 13 * s, y + 6 * s); ctx.lineTo(x + 9 * s, y + 24 * s); ctx.lineTo(x - 9 * s, y + 24 * s); ctx.closePath(); ctx.fill();
+    ctx.fillStyle = '#c07a56'; rr(ctx, x - 14 * s, y + 2 * s, 28 * s, 7 * s, 3 * s); ctx.fill();
+    const leafCols = ['#7d9b8a', '#8fa998', '#6f8f7d', '#a9bda6'];
+    [[-13, -8, -0.7], [-6, -16, -0.3], [2, -19, 0.05], [10, -14, 0.45], [14, -5, 0.8], [-2, -10, -0.1]].forEach(([dx, dy, rot], i) => {
+      ell(ctx, x + dx * s, y + dy * s, 5.5 * s, 10 * s, leafCols[i % 4], rot);
+    });
+  }
+  plant(42, 92, 1); plant(756, 488, 1.05); plant(756, 96, 0.8);
+  // ---- 遊戲區：木質遊戲機（732,124）＋井字棋桌（592,184）＋問答機（592,296） ----
+  softShadow(ctx, 756, 216, 54, 12, 0.2);
+  ctx.fillStyle = '#6f8f7d'; rr(ctx, 732, 124, 48, 90, 12); ctx.fill();
+  ctx.fillStyle = '#5f7d6c'; rr(ctx, 732, 196, 48, 18, 8); ctx.fill();
+  ctx.fillStyle = '#43301f'; rr(ctx, 738, 132, 36, 34, 7); ctx.fill();
+  ctx.fillStyle = '#f7ecd7'; rr(ctx, 741, 135, 30, 28, 5); ctx.fill();
+  ell(ctx, 750, 145, 4, 4, '#8fa998'); ell(ctx, 762, 145, 4, 4, '#d9a184'); ell(ctx, 756, 155, 4, 4, '#c9a06b');
+  ell(ctx, 748, 182, 5, 5, '#d9a184'); ell(ctx, 764, 182, 5, 5, '#f3e8d2');
+  softShadow(ctx, 644, 240, 110, 12, 0.18);
+  ctx.fillStyle = '#7a4a21'; rr(ctx, 592, 184, 104, 54, 12); ctx.fill();
+  ctx.fillStyle = '#96683a'; rr(ctx, 592, 184, 104, 14, 7); ctx.fill();
+  ctx.fillStyle = '#fffdf5'; rr(ctx, 604, 194, 80, 36, 6); ctx.fill();
+  ctx.strokeStyle = '#cbbfa8'; ctx.lineWidth = 2;
+  ctx.beginPath();
+  ctx.moveTo(631, 196); ctx.lineTo(631, 228); ctx.moveTo(657, 196); ctx.lineTo(657, 228);
+  ctx.moveTo(606, 206); ctx.lineTo(682, 206); ctx.moveTo(606, 218); ctx.lineTo(682, 218); ctx.stroke();
+  ctx.strokeStyle = '#7d9b8a'; ctx.lineWidth = 2.5;
+  ctx.beginPath(); ctx.arc(618, 200, 4, 0, Math.PI * 2); ctx.stroke();
+  ctx.strokeStyle = '#c07a56';
+  ctx.beginPath(); ctx.moveTo(640, 209); ctx.lineTo(648, 217); ctx.moveTo(648, 209); ctx.lineTo(640, 217); ctx.stroke();
+  softShadow(ctx, 644, 352, 110, 12, 0.18);
+  ctx.fillStyle = '#8a5a2b'; rr(ctx, 592, 296, 104, 54, 12); ctx.fill();
+  ctx.fillStyle = '#a06a35'; rr(ctx, 592, 296, 104, 14, 7); ctx.fill();
+  ctx.fillStyle = '#fdf8ee'; rr(ctx, 604, 306, 80, 28, 7); ctx.fill();
+  ctx.fillStyle = '#7d9b8a'; ctx.font = 'bold 19px sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+  ctx.fillText('?', 620, 321);
+  ctx.fillStyle = '#d8c6a8'; rr(ctx, 634, 312, 40, 5, 2.5); ctx.fill(); rr(ctx, 634, 321, 30, 5, 2.5); ctx.fill();
+  ctx.textBaseline = 'alphabetic';
+  // ---- 舞池（米白＋淺莫蘭迪綠棋盤，320,400 160×100） ----
+  softShadow(ctx, 400, 504, 166, 12, 0.16);
+  ctx.save(); rr(ctx, 320, 400, 160, 100, 16); ctx.clip();
+  for (let i = 0; i < 4; i++) for (let j = 0; j < 2; j++) {
+    ctx.fillStyle = (i + j) % 2 === 0 ? '#f3e8d2' : '#c8d6c5';
+    ctx.fillRect(320 + i * 40, 400 + j * 50, 40, 50);
+  }
+  const danceGlow = ctx.createRadialGradient(400, 450, 8, 400, 450, 105);
+  danceGlow.addColorStop(0, 'rgba(246,223,174,.4)'); danceGlow.addColorStop(1, 'rgba(246,223,174,0)');
+  ctx.fillStyle = danceGlow; ctx.fillRect(320, 400, 160, 100);
+  ctx.restore();
+  ctx.strokeStyle = '#8a5a2b'; ctx.lineWidth = 3; rr(ctx, 320, 400, 160, 100, 16); ctx.stroke();
+  // ---- 點心吧（木櫃台＋玻璃櫃，596,440 144×56） ----
+  softShadow(ctx, 668, 500, 150, 12, 0.2);
+  ctx.fillStyle = '#8a5a2b'; rr(ctx, 596, 440, 144, 58, 12); ctx.fill();
+  ctx.strokeStyle = 'rgba(93,58,28,.4)'; ctx.lineWidth = 2;
+  [632, 668, 704].forEach(x => { ctx.beginPath(); ctx.moveTo(x, 458); ctx.lineTo(x, 492); ctx.stroke(); });
+  ctx.fillStyle = '#f3e8d2'; rr(ctx, 592, 434, 152, 16, 8); ctx.fill();
+  ctx.fillStyle = 'rgba(228,234,217,.75)'; rr(ctx, 648, 408, 76, 30, 9); ctx.fill();
+  ctx.strokeStyle = 'rgba(125,155,138,.8)'; ctx.lineWidth = 2; rr(ctx, 648, 408, 76, 30, 9); ctx.stroke();
+  [[664, 426], [686, 424], [708, 426]].forEach(([x, y]) => {
+    ell(ctx, x, y, 9, 5.5, '#d9a86c'); ell(ctx, x - 3, y - 2, 4, 2.4, '#e8c188');
+  });
+  ctx.fillStyle = '#fffdf5'; rr(ctx, 606, 414, 18, 22, 5); ctx.fill();
+  ell(ctx, 615, 414, 9, 3.4, '#c9a06b');
+  ell(ctx, 611, 426, 3.4, 3.4, '#c07a56'); ell(ctx, 619, 430, 3.4, 3.4, '#d9a86c');
+  // ---- 拍照點（奶油拱門背景，68,336 144×88） ----
+  softShadow(ctx, 140, 428, 150, 12, 0.16);
+  ctx.fillStyle = '#f3e8d2'; rr(ctx, 68, 336, 144, 90, 16); ctx.fill();
+  ctx.fillStyle = '#e4ead9';
+  ctx.beginPath(); ctx.arc(140, 398, 46, Math.PI, Math.PI * 2); ctx.lineTo(186, 426); ctx.lineTo(94, 426); ctx.closePath(); ctx.fill();
+  ctx.strokeStyle = '#c9a06b'; ctx.lineWidth = 3; rr(ctx, 68, 336, 144, 90, 16); ctx.stroke();
+  ctx.fillStyle = '#8fa998'; rr(ctx, 68, 336, 16, 90, 8); ctx.fill(); rr(ctx, 196, 336, 16, 90, 8); ctx.fill();
+  ctx.fillStyle = '#5d4630'; rr(ctx, 122, 382, 36, 26, 7); ctx.fill();
+  ell(ctx, 140, 395, 9, 9, '#f7ecd7'); ell(ctx, 140, 395, 5, 5, '#7d9b8a');
+  ell(ctx, 151, 387, 2.4, 2.4, '#d9a184');
+  // ---- 服務台（木櫃台＋服務鈴＋咖啡機，80,456 180×52） ----
+  softShadow(ctx, 170, 512, 186, 12, 0.2);
+  ctx.fillStyle = '#7a4a21'; rr(ctx, 80, 456, 180, 54, 12); ctx.fill();
+  ctx.strokeStyle = 'rgba(67,42,20,.45)'; ctx.lineWidth = 2;
+  [125, 170, 215].forEach(x => { ctx.beginPath(); ctx.moveTo(x, 474); ctx.lineTo(x, 504); ctx.stroke(); });
+  ctx.fillStyle = '#f3e8d2'; rr(ctx, 76, 450, 188, 16, 8); ctx.fill();
+  ell(ctx, 150, 449, 11, 6, '#d9a441'); ell(ctx, 150, 444, 3, 3, '#8a5a2b');
+  ctx.fillStyle = '#5d6d63'; rr(ctx, 206, 416, 38, 36, 8); ctx.fill();
+  ctx.fillStyle = '#43301f'; rr(ctx, 212, 422, 26, 12, 4); ctx.fill();
+  ell(ctx, 225, 446, 6, 4, '#fffdf5');
+  ell(ctx, 104, 450, 7, 5, '#fffdf5'); ell(ctx, 104, 448, 4.5, 2.8, '#8a5a2b');
+  ell(ctx, 122, 450, 7, 5, '#e4ead9'); ell(ctx, 122, 448, 4.5, 2.8, '#8a5a2b');
+  // ---- 求助信標（柔和陶土脈衝圈＋圖釘） ----
+  if (beacon && now < beacon.until) {
+    const pulse = 1 + Math.sin(now / 220) * 0.16;
+    ctx.strokeStyle = 'rgba(192,122,86,.75)'; ctx.lineWidth = 3;
+    ctx.beginPath(); ctx.ellipse(beacon.x, beacon.y + 8, 30 * pulse, 11 * pulse, 0, 0, Math.PI * 2); ctx.stroke();
+    ctx.strokeStyle = 'rgba(192,122,86,.35)';
+    ctx.beginPath(); ctx.ellipse(beacon.x, beacon.y + 8, 44 * pulse, 16 * pulse, 0, 0, Math.PI * 2); ctx.stroke();
+    ctx.fillStyle = '#b56a4e';
+    ctx.beginPath(); ctx.arc(beacon.x, beacon.y - 34, 13, 0, Math.PI * 2); ctx.fill();
+    ctx.beginPath(); ctx.moveTo(beacon.x - 8, beacon.y - 26); ctx.lineTo(beacon.x + 8, beacon.y - 26); ctx.lineTo(beacon.x, beacon.y - 12); ctx.closePath(); ctx.fill();
+    ctx.fillStyle = '#fffaf0'; ctx.font = 'bold 15px sans-serif'; ctx.textAlign = 'center';
+    ctx.fillText('!', beacon.x, beacon.y - 29);
+  }
+  // ---- 玩家（扁平插畫，依 y 排序） ----
   notes = notes.filter(n => now < n.until);
   const list = [...players.values()].sort((a, b) => a.y - b.y);
   for (const p of list) {
     const dancing = p.emote === '💃' && now < p.emoteUntil;
     const moving = Math.hypot((p.tx || p.x) - p.x, (p.ty || p.y) - p.y) > 1.5 || (p.id === myId && (keys['w'] || keys['a'] || keys['s'] || keys['d'] || joyVec.x || joyVec.y));
-    const bob = moving ? Math.sin(now / 130) * 1.5 : Math.sin(now / 700 + p.x) * 0.6;
+    const bob = moving ? -Math.abs(Math.sin(now / 130)) * 3 : Math.sin(now / 700 + p.x) * 1.1;
     if (dancing && Math.random() < 0.08) spawnNotes(p.x, p.y);
-    drawAvatar(low, p, p.x / 2, Math.min(p.y, 516) / 2, 1, bob);
+    drawAvatar(ctx, p, p.x, Math.min(p.y, 516), 1, bob, moving, now / 130);
   }
-  // --- 放大到主畫布（像素化，不平滑） ---
-  ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-  ctx.imageSmoothingEnabled = false;
-  ctx.clearRect(0, 0, r.width, r.height);
-  ctx.fillStyle = '#241a12'; ctx.fillRect(0, 0, r.width, r.height);
-  ctx.save(); ctx.translate(v.ox, v.oy); ctx.scale(v.s, v.s);
-  ctx.drawImage(lowCv, 0, 0, WORLD.w, WORLD.h);
   ctx.restore();
-  // --- 覆蓋層：中文標籤 / 名字 / 泡泡（全解析度，保證可讀） ---
+  // ---- 覆蓋層：區域標籤 pill／名牌／泡泡（全解析度） ----
   function sx(x) { return v.ox + x * v.s; }
   function sy(y) { return v.oy + y * v.s; }
-  function pxText(text, x, y, font, fill) {
-    ctx.font = font; ctx.textAlign = 'center';
-    ctx.lineWidth = 3; ctx.strokeStyle = 'rgba(58,42,26,.9)'; ctx.strokeText(text, sx(x), sy(y));
-    ctx.fillStyle = fill; ctx.fillText(text, sx(x), sy(y));
+  function labelPill(text, x, y) {
+    ctx.font = 'bold 12px sans-serif'; ctx.textAlign = 'center';
+    const w = ctx.measureText(text).width + 20;
+    ctx.save();
+    ctx.shadowColor = 'rgba(67,48,31,.22)'; ctx.shadowBlur = 6; ctx.shadowOffsetY = 2;
+    ctx.fillStyle = 'rgba(255,250,240,.9)';
+    rr(ctx, sx(x) - w / 2, sy(y) - 11, w, 22, 11); ctx.fill();
+    ctx.restore();
+    ctx.fillStyle = '#5d4630'; ctx.fillText(text, sx(x), sy(y) + 4);
   }
-  pxText('📋 公布欄', 400, 42, 'bold 13px sans-serif', '#3a2a1a');
-  pxText('🛋️ 休息區', 140, 140, 'bold 12px sans-serif', '#fffdf5');
-  pxText('🎮 遊戲區', 660, 140, 'bold 12px sans-serif', '#fffdf5');
-  pxText('💃 舞池', 400, 455, 'bold 12px sans-serif', '#fffdf5');
-  pxText('🍿 點心吧', 670, 475, 'bold 12px sans-serif', '#fffdf5');
-  pxText('📸 拍照點', 140, 395, 'bold 12px sans-serif', '#fffdf5');
-  pxText('🛎️ 服務台', 170, 495, 'bold 12px sans-serif', '#fffdf5');
-  if (beacon && now < beacon.until) pxText('🆘 ' + beacon.fromName + ' 需要協助', beacon.x, beacon.y - 48, 'bold 12px sans-serif', '#f7ead0');
+  labelPill('📋 公布欄', 400, 42);
+  labelPill('🛋️ 休息區', 140, 140);
+  labelPill('🎮 遊戲區', 660, 140);
+  labelPill('💃 舞池', 400, 455);
+  labelPill('🍿 點心吧', 668, 475);
+  labelPill('📸 拍照點', 140, 358);
+  labelPill('🛎️ 服務台', 150, 488);
+  if (beacon && now < beacon.until) labelPill('🆘 ' + beacon.fromName + ' 需要協助', beacon.x, beacon.y - 62);
   ctx.font = '14px sans-serif'; ctx.textAlign = 'center';
-  notes.forEach(n => { ctx.fillStyle = '#c47a4a'; ctx.fillText(n.ch, sx(n.x), sy(n.y - (2000 - (n.until - now)) / 60)); });
+  notes.forEach(n => { ctx.fillStyle = '#7d9b8a'; ctx.fillText(n.ch, sx(n.x), sy(n.y - (2000 - (n.until - now)) / 60)); });
   for (const p of list) {
     const isMe = p.id === myId;
-    ctx.font = 'bold 12px sans-serif'; ctx.textAlign = 'center';
-    ctx.lineWidth = 3; ctx.strokeStyle = 'rgba(58,42,26,.9)';
     const label = p.name + (isMe ? '（你）' : '') + '・' + (p.score || 0) + '分';
-    ctx.strokeText(label, sx(p.x), sy(p.y - 42)); ctx.fillStyle = isMe ? '#f7ead0' : '#fffdf5'; ctx.fillText(label, sx(p.x), sy(p.y - 42));
-    if (now < p.poseUntil) { ctx.font = '20px sans-serif'; ctx.fillText('📸', sx(p.x), sy(p.y - 62)); }
-    else if (p.emote && now < p.emoteUntil) { ctx.font = '20px sans-serif'; ctx.fillText(p.emote, sx(p.x), sy(p.y - 62)); }
+    ctx.font = 'bold 12px sans-serif'; ctx.textAlign = 'center';
+    const lw = ctx.measureText(label).width + 18;
+    ctx.save();
+    ctx.shadowColor = 'rgba(67,48,31,.25)'; ctx.shadowBlur = 5; ctx.shadowOffsetY = 2;
+    ctx.fillStyle = isMe ? 'rgba(95,125,108,.92)' : 'rgba(67,48,31,.78)';
+    rr(ctx, sx(p.x) - lw / 2, sy(p.y - 52) - 10, lw, 20, 10); ctx.fill();
+    ctx.restore();
+    ctx.fillStyle = '#fffaf0'; ctx.fillText(label, sx(p.x), sy(p.y - 52) + 4);
+    if (now < p.poseUntil) { ctx.font = '20px sans-serif'; ctx.fillText('📸', sx(p.x), sy(p.y - 68)); }
+    else if (p.emote && now < p.emoteUntil) { ctx.font = '20px sans-serif'; ctx.fillText(p.emote, sx(p.x), sy(p.y - 68)); }
     if (p.bubble && now < p.bubbleUntil) {
       ctx.font = '12px sans-serif';
-      const w = Math.min(220, ctx.measureText(p.bubble).width + 16);
-      ctx.fillStyle = '#fffdf5'; ctx.strokeStyle = '#3a2a1a'; ctx.lineWidth = 2;
-      ctx.beginPath(); ctx.roundRect(sx(p.x) - w / 2, sy(p.y - 84), w, 24, 4); ctx.fill(); ctx.stroke();
-      ctx.fillStyle = '#3a2a1a'; ctx.fillText(p.bubble, sx(p.x), sy(p.y - 67));
+      const w = Math.min(220, ctx.measureText(p.bubble).width + 20);
+      const bx = sx(p.x) - w / 2, by = sy(p.y - 96);
+      ctx.save();
+      ctx.shadowColor = 'rgba(67,48,31,.22)'; ctx.shadowBlur = 8; ctx.shadowOffsetY = 3;
+      ctx.fillStyle = '#fffdf7'; rr(ctx, bx, by, w, 26, 13); ctx.fill();
+      ctx.restore();
+      ctx.fillStyle = '#fffdf7';
+      ctx.beginPath(); ctx.moveTo(sx(p.x) - 5, by + 24); ctx.lineTo(sx(p.x) + 5, by + 24); ctx.lineTo(sx(p.x), by + 32); ctx.closePath(); ctx.fill();
+      ctx.fillStyle = '#43301f'; ctx.fillText(p.bubble, sx(p.x), by + 17);
     }
   }
 }
