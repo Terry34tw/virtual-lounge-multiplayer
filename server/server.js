@@ -12,7 +12,15 @@ const DATA_FILE = path.join(__dirname, 'data.json');
 const WORLD = { w: 800, h: 560 };
 const clamp = (v, lo, hi) => Math.max(lo, Math.min(hi, v));
 
-// ---------- 公布欄：伺服器記憶體 + data.json 持久化 ----------
+// ---------- 公布欄：外部 Redis（Upstash REST）長期保存 + data.json 備份 ----------
+// 設定 UPSTASH_REDIS_REST_URL 與 UPSTASH_REDIS_REST_TOKEN 兩個環境變數才啟用外部保存；
+// 未設定時維持 data.json 行為（本機可用，Render 免費版重啟/重新部署會遺失）。
+// token 只從環境變數讀取，絕不寫進程式或 log。
+const UPSTASH_URL = String(process.env.UPSTASH_REDIS_REST_URL || '').trim().replace(/\/+$/, '');
+const UPSTASH_TOKEN = String(process.env.UPSTASH_REDIS_REST_TOKEN || '').trim();
+const BULLETIN_EXTERNAL_ENABLED = Boolean(UPSTASH_URL && UPSTASH_TOKEN);
+const BULLETIN_KEY = 'virtual-lounge:bulletin:v1';
+const BULLETIN_MAX = 500;
 const SEED_BULLETIN = [
   { id: 'seed-1', title: '歡迎來到虛擬交誼廳', body: '這裡是大家的休息空間，請互相尊重、保持友善。靠近其他玩家按 E 可以打招呼。', author: '管理員', time: '2026-12-11 09:00' },
   { id: 'seed-2', title: '每週五晚上 8 點：遊戲之夜', body: '遊戲區開放井字棋與知識問答，贏家可以獲得分數，歡迎大家一起來玩。', author: '管理員', time: '2026-12-11 09:00' },
@@ -23,12 +31,64 @@ let bulletin = SEED_BULLETIN.slice();
 try {
   if (fs.existsSync(DATA_FILE)) {
     const saved = JSON.parse(fs.readFileSync(DATA_FILE, 'utf8'));
-    if (Array.isArray(saved) && saved.length) bulletin = saved;
+    if (Array.isArray(saved) && saved.length) bulletin = saved.slice(0, BULLETIN_MAX);
   }
 } catch (e) { console.error('讀取 data.json 失敗，使用預設公告：', e.message); }
-function saveBulletin() {
+function saveBulletinLocal() {
   try { fs.writeFileSync(DATA_FILE, JSON.stringify(bulletin, null, 2), 'utf8'); }
   catch (e) { console.error('寫入 data.json 失敗：', e.message); }
+}
+// 外部寫入排隊依序執行，避免連續張貼時較舊的快照晚到、蓋掉較新的公告。
+let bulletinSaveChain = Promise.resolve();
+function saveBulletin() {
+  saveBulletinLocal();
+  if (!BULLETIN_EXTERNAL_ENABLED) return bulletinSaveChain;
+  const snapshot = JSON.stringify(bulletin.slice(0, BULLETIN_MAX));
+  bulletinSaveChain = bulletinSaveChain.then(async () => {
+    try {
+      const res = await fetch(UPSTASH_URL, {
+        method: 'POST',
+        headers: { Authorization: `Bearer ${UPSTASH_TOKEN}`, 'Content-Type': 'application/json' },
+        body: JSON.stringify(['SET', BULLETIN_KEY, snapshot]),
+        signal: AbortSignal.timeout(5000),
+      });
+      if (!res.ok) throw new Error(`HTTP ${res.status}`);
+      await res.text().catch(() => '');
+    } catch (e) {
+      // 外部保存失敗只記錄，不中斷張貼玩家的連線；本機 data.json 已先備份。
+      console.error('公布欄寫入外部資料庫失敗（已保留本機備份）：', e.message);
+    }
+  });
+  return bulletinSaveChain;
+}
+async function initBulletin() {
+  if (!BULLETIN_EXTERNAL_ENABLED) {
+    console.log('公布欄：未設定外部資料庫，使用本機 data.json 保存');
+    return;
+  }
+  try {
+    const res = await fetch(`${UPSTASH_URL}/get/${encodeURIComponent(BULLETIN_KEY)}`, {
+      headers: { Authorization: `Bearer ${UPSTASH_TOKEN}` },
+      signal: AbortSignal.timeout(5000),
+    });
+    if (!res.ok) throw new Error(`HTTP ${res.status}`);
+    const data = await res.json();
+    if (data && typeof data.result === 'string' && data.result) {
+      const saved = JSON.parse(data.result);
+      if (Array.isArray(saved) && saved.length) {
+        bulletin = saved.filter((it) => it && typeof it.title === 'string' && typeof it.body === 'string').slice(0, BULLETIN_MAX);
+        if (!bulletin.length) bulletin = SEED_BULLETIN.slice();
+        saveBulletinLocal();
+        console.log(`公布欄：已從外部資料庫載入 ${bulletin.length} 則公告`);
+        return;
+      }
+    }
+    // 外部尚無資料：用現有 data.json/預設公告初始化並寫回外部一次。
+    console.log('公布欄：外部資料庫尚無公告，以目前公告初始化');
+    await saveBulletin();
+  } catch (e) {
+    console.error('公布欄讀取外部資料庫失敗，改用本機 data.json/預設公告：', e.message);
+  }
 }
 
 // ---------- 小遊戲狀態（伺服器為唯一真相） ----------
@@ -265,6 +325,7 @@ wss.on('connection', (ws) => {
         if (!title || !body) { ws.send(JSON.stringify({ type: 'error', message: '標題和內容都要填寫' })); return; }
         const item = { id: 'u' + Date.now(), title, body, author: me.name, time: new Date().toLocaleString('zh-TW', { timeZone: 'Asia/Taipei' }) };
         bulletin.unshift(item);
+        bulletin = bulletin.slice(0, BULLETIN_MAX);
         saveBulletin();
         broadcast({ type: 'bulletin_new', item });
         break;
@@ -338,7 +399,11 @@ wss.on('connection', (ws) => {
   ws.on('error', () => {});
 });
 
-httpServer.listen(PORT, () => {
-  console.log(`虛擬交誼廳伺服器已啟動：http://localhost:${PORT}`);
-  console.log(`WebSocket：ws://localhost:${PORT}`);
+// 先載入外部公布欄再開始接受連線，確保第一位玩家 welcome 拿到長期保存的公告；
+// 外部讀取失敗時 initBulletin 會 fallback，不會阻止伺服器啟動。
+initBulletin().catch((e) => console.error('公布欄初始化失敗，使用本機公告：', e.message)).finally(() => {
+  httpServer.listen(PORT, () => {
+    console.log(`虛擬交誼廳伺服器已啟動：http://localhost:${PORT}`);
+    console.log(`WebSocket：ws://localhost:${PORT}`);
+  });
 });
