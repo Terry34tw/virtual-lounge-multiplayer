@@ -30,6 +30,10 @@
   .optRow button.sel { background: #7d9b8a; color: #fffaf0; border-color: #7d9b8a; }
   .presetRow { display: flex; gap: 8px; justify-content: center; flex-wrap: wrap; }
   .presetRow button { background: #f3e8d2; color: #5d4630; box-shadow: 0 2px 8px rgba(93,70,48,.12); }
+  .comicRow { display: grid; grid-template-columns: repeat(3, minmax(84px, 1fr)); gap: 8px; max-width: 420px; margin: 0 auto; }
+  .comicRow button { background: #fffdf7; color: #43301f; border: 2px solid #e6d7bc; border-radius: 16px; box-shadow: 0 2px 8px rgba(93,70,48,.1); display: flex; flex-direction: column; align-items: center; gap: 2px; padding: 8px 4px 6px; min-height: 44px; font-size: 14px; }
+  .comicRow button.sel { border-color: #43301f; outline: 2px solid #7d9b8a; outline-offset: 1px; background: #fdf6e3; }
+  .comicRow canvas { width: 56px; height: 64px; background: transparent; }
   #randomBtn { background: #fffdf7; color: #6b4423; border-color: #d8c6a8; }
   #enterBtn { background: #6f8f7d; font-size: 18px; padding: 12px 28px; margin-top: 16px; width: min(320px, 90%); box-shadow: 0 8px 20px rgba(95,125,108,.35); }
   /* 遊戲區：手機全螢幕 */
@@ -109,6 +113,8 @@
     <label>配件</label><div class="optRow" id="accRow"></div>
     <label>快速造型</label>
     <div class="presetRow" id="presetRow"></div>
+    <label>漫畫造型（簡單線條）</label>
+    <div class="comicRow" id="comicRow"></div>
     <p style="color:#7d9b8a;font-weight:bold;font-size:14px;margin:10px 0 0">↓ 往下滑，還有髮型、上衣、配件和快速造型 ↓</p>
     <div class="enterBar">
       <button id="randomBtn">🎲 隨機造型</button>
@@ -262,28 +268,48 @@ const PRESETS = [
   { name: '⚽ 運動風', p: { color: '#c98d5f', hair: '#000000', hairStyle: 'ponytail', shirt: '#27ae60', shirtStyle: 'tee', pants: '#2c3e50', accessory: 'headband' } },
   { name: '📚 文青', p: { color: '#f2c89b', hair: '#d9a441', hairStyle: 'bun', shirt: '#e67e22', shirtStyle: 'hoodie', pants: '#8e44ad', accessory: 'glasses' } },
 ];
-const picked = { color: SKINS[0], hair: HAIRS[0], hairStyle: 'short', shirt: SHIRTS[0], shirtStyle: 'tee', pants: PANTS[0], accessory: 'none', hat: 'none' };
+const COMIC_PRESETS = [
+  ['beagle', '小獵犬'], ['bird', '黃色小鳥'], ['yellowBoy', '黃衣男孩'],
+  ['blueGirl', '藍裙女孩'], ['stripedBoy', '條紋男孩'], ['blanketBoy', '抱毯男孩'],
+];
+const picked = { avatarType: 'human', color: SKINS[0], hair: HAIRS[0], hairStyle: 'short', shirt: SHIRTS[0], shirtStyle: 'tee', pants: PANTS[0], accessory: 'none', hat: 'none' };
 function syncHat() { picked.hat = picked.accessory === 'cap' ? 'cap' : picked.accessory === 'beanie' ? 'beanie' : 'none'; }
 function swatches(elId, colors, key) {
   const el = $(elId); el.innerHTML = '';
-  colors.forEach(c => { const d = document.createElement('div'); d.className = 'swatch' + (picked[key] === c ? ' sel' : ''); d.style.background = c; d.onclick = () => { picked[key] = c; swatches(elId, colors, key); drawPreview(); }; el.appendChild(d); });
+  colors.forEach(c => { const d = document.createElement('div'); d.className = 'swatch' + (picked[key] === c ? ' sel' : ''); d.style.background = c; d.onclick = () => { picked[key] = c; picked.avatarType = 'human'; refreshCreator(); }; el.appendChild(d); });
 }
 function optRow(elId, options, key) {
   const el = $(elId); el.innerHTML = '';
-  options.forEach(([v, label]) => { const b = document.createElement('button'); b.type = 'button'; b.textContent = label; b.className = picked[key] === v ? 'sel' : ''; b.onclick = () => { picked[key] = v; if (key === 'accessory') syncHat(); optRow(elId, options, key); drawPreview(); }; el.appendChild(b); });
+  options.forEach(([v, label]) => { const b = document.createElement('button'); b.type = 'button'; b.textContent = label; b.className = picked[key] === v ? 'sel' : ''; b.onclick = () => { picked[key] = v; picked.avatarType = 'human'; if (key === 'accessory') syncHat(); refreshCreator(); }; el.appendChild(b); });
 }
 function renderPresetRow() {
   const el = $('presetRow'); el.innerHTML = '';
-  PRESETS.forEach(pr => { const b = document.createElement('button'); b.type = 'button'; b.textContent = pr.name; b.onclick = () => { Object.assign(picked, pr.p); syncHat(); refreshCreator(); showToast('已套用：' + pr.name); }; el.appendChild(b); });
+  PRESETS.forEach(pr => { const b = document.createElement('button'); b.type = 'button'; b.textContent = pr.name; b.onclick = () => { Object.assign(picked, pr.p); picked.avatarType = 'human'; syncHat(); refreshCreator(); showToast('已套用：' + pr.name); }; el.appendChild(b); });
+}
+function renderComicRow() {
+  const el = $('comicRow'); if (!el) return; el.innerHTML = '';
+  COMIC_PRESETS.forEach(([type, label]) => {
+    const b = document.createElement('button'); b.type = 'button';
+    b.className = picked.avatarType === type ? 'sel' : '';
+    b.dataset.avatarType = type;
+    const cv2 = document.createElement('canvas'); cv2.width = 56; cv2.height = 64;
+    const c2 = cv2.getContext && cv2.getContext('2d');
+    if (c2) drawAvatar(c2, { avatarType: type }, 28, 36, 0.82, 0, false, 0);
+    const t = document.createElement('span'); t.textContent = label;
+    b.appendChild(cv2); b.appendChild(t);
+    b.onclick = () => { picked.avatarType = type; refreshCreator(); showToast('已套用：' + label); };
+    el.appendChild(b);
+  });
 }
 function refreshCreator() {
   swatches('skinSw', SKINS, 'color'); swatches('hairSw', HAIRS, 'hair'); swatches('shirtSw', SHIRTS, 'shirt'); swatches('pantsSw', PANTS, 'pants');
   optRow('hairStyleRow', HAIRSTYLES, 'hairStyle'); optRow('shirtStyleRow', SHIRTSTYLES, 'shirtStyle'); optRow('accRow', ACCESSORIES, 'accessory');
+  renderComicRow();
   drawPreview();
 }
 $('randomBtn').onclick = () => {
   const r = a => a[Math.floor(Math.random() * a.length)];
-  picked.color = r(SKINS); picked.hair = r(HAIRS); picked.hairStyle = r(HAIRSTYLES)[0]; picked.shirt = r(SHIRTS); picked.shirtStyle = r(SHIRTSTYLES)[0]; picked.pants = r(PANTS); picked.accessory = r(ACCESSORIES)[0]; syncHat();
+  picked.color = r(SKINS); picked.hair = r(HAIRS); picked.hairStyle = r(HAIRSTYLES)[0]; picked.shirt = r(SHIRTS); picked.shirtStyle = r(SHIRTSTYLES)[0]; picked.pants = r(PANTS); picked.accessory = r(ACCESSORIES)[0]; picked.avatarType = 'human'; syncHat();
   refreshCreator(); showToast('已隨機換造型');
 };
 // 載入時就要把選角選項畫出來（之前漏了這兩行，選項會是空白的）
@@ -321,6 +347,7 @@ function softShadow(c, x, y, w, h, alpha) {
 }
 // 角色：修長比例的現代扁平插畫。x,y 為身體中心（腳約在 y+30*s、頭頂約 y-38*s）
 function drawAvatar(c, p, x, y, s, bobY, moving, phase) {
+  if (p && p.avatarType && p.avatarType !== 'human') { drawComicAvatar(c, p.avatarType, x, y, s, bobY, moving, phase, p.dir); return; }
   const hair = p.hair || '#3b2f2f', hs = p.hairStyle || 'short', ss = p.shirtStyle || 'tee', acc = p.accessory || 'none', pants = p.pants || '#2c3e50';
   const shirt = p.shirt || '#4a90d9', skin = p.color || '#f2c89b';
   const hat = acc === 'cap' ? 'cap' : acc === 'beanie' ? 'beanie' : (p.hat || 'none');
@@ -454,6 +481,178 @@ function drawAvatar(c, p, x, y, s, bobY, moving, phase) {
   if (acc === 'earrings') { ell(c, -13.4, -15.5, 1.7, 2.2, '#d9a441'); ell(c, 13.4, -15.5, 1.7, 2.2, '#d9a441'); }
   c.restore();
 }
+
+// ---------- 漫畫造型：簡單黑線、平塗（神似經典漫畫風格，通用造型） ----------
+// 座標與 drawAvatar 相同：腳約 y+30、頭頂約 y-38；dir=left 時小獵犬/小鳥左右翻面
+function drawComicAvatar(c, type, x, y, s, bobY, moving, phase, dir) {
+  const bob = bobY || 0;
+  const swing = moving ? Math.sin(phase || 0) : 0;
+  const flip = (dir === 'left' && (type === 'beagle' || type === 'bird')) ? -1 : 1;
+  softShadow(c, x, y + 31 * s, 32 * s, 8 * s, 0.16);
+  c.save(); c.translate(x, y + bob); c.scale(s * flip, s);
+  c.lineCap = 'round'; c.lineJoin = 'round';
+  const INK = '#222222';
+  function E(cx, cy, rx, ry, fill, rot) {
+    c.beginPath(); c.ellipse(cx, cy, rx, ry, rot || 0, 0, Math.PI * 2);
+    if (fill) { c.fillStyle = fill; c.fill(); }
+    c.strokeStyle = INK; c.lineWidth = 1.8; c.stroke();
+  }
+  function dot(cx, cy, r) { c.beginPath(); c.arc(cx, cy, r || 1.4, 0, Math.PI * 2); c.fillStyle = INK; c.fill(); }
+  function line(pts, w, col) {
+    c.beginPath(); c.moveTo(pts[0][0], pts[0][1]);
+    for (let i = 1; i < pts.length; i++) c.lineTo(pts[i][0], pts[i][1]);
+    c.strokeStyle = col || INK; c.lineWidth = w || 1.8; c.stroke();
+  }
+  function poly(pts, fill) {
+    c.beginPath(); c.moveTo(pts[0][0], pts[0][1]);
+    for (let i = 1; i < pts.length; i++) c.lineTo(pts[i][0], pts[i][1]);
+    c.closePath();
+    if (fill) { c.fillStyle = fill; c.fill(); }
+    c.strokeStyle = INK; c.lineWidth = 1.8; c.stroke();
+  }
+  function smile(cx, cy, r) { c.beginPath(); c.arc(cx, cy, r, Math.PI * 0.2, Math.PI * 0.8); c.strokeStyle = INK; c.lineWidth = 1.6; c.stroke(); }
+  function legs(skinCol, shoeCol, pantsCol) {
+    const l = swing * 3, r2 = -swing * 3;
+    if (pantsCol) {
+      line([[-5, 12], [-5 + l * 0.5, 24]], 6.5, pantsCol);
+      line([[5, 12], [5 + r2 * 0.5, 24]], 6.5, pantsCol);
+    } else {
+      line([[-5, 14], [-5 + l * 0.5, 25]], 4.5, skinCol);
+      line([[5, 14], [5 + r2 * 0.5, 25]], 4.5, skinCol);
+    }
+    E(-4 + l * 0.6, 28, 5.5, 2.8, shoeCol);
+    E(6 + r2 * 0.6, 28, 5.5, 2.8, shoeCol);
+  }
+  function arms(skinCol, sleeveCol) {
+    const l = -swing * 3, r2 = swing * 3;
+    line([[-10, -4], [-14 + l * 0.5, 6]], 5.5, sleeveCol);
+    line([[10, -4], [14 + r2 * 0.5, 6]], 5.5, sleeveCol);
+    E(-14 + l * 0.5, 8, 3, 3, skinCol);
+    E(14 + r2 * 0.5, 8, 3, 3, skinCol);
+  }
+  const SKIN = '#ffe3c2';
+  if (type === 'beagle') {
+    // 細尾巴
+    c.beginPath(); c.moveTo(-11, 12); c.quadraticCurveTo(-19, 8 + swing * 2, -18, -1 + swing * 2);
+    c.strokeStyle = INK; c.lineWidth = 3.4; c.stroke();
+    c.beginPath(); c.moveTo(-11, 12); c.quadraticCurveTo(-18, 8 + swing * 2, -17, 0 + swing * 2);
+    c.strokeStyle = '#ffffff'; c.lineWidth = 1.8; c.stroke();
+    // 短腳
+    E(-6 + swing * 2, 27, 6, 3.2, '#ffffff');
+    E(7 - swing * 2, 27, 6, 3.2, '#ffffff');
+    // 圓肚子身體＋背部小黑斑
+    E(0, 8, 13, 16, '#ffffff');
+    c.save(); c.beginPath(); c.ellipse(0, 8, 13, 16, 0, 0, Math.PI * 2); c.clip();
+    E(-11, 2, 6, 9, INK); c.restore();
+    // 小手臂
+    line([[9, 2], [15, 10 + swing * 2]], 5, '#ffffff');
+    E(15.5, 11 + swing * 2, 3.2, 3.2, '#ffffff');
+    // 後耳（遠側，略小）
+    E(6, -20, 4.5, 11, INK, -0.12);
+    // 大橢圓白頭＋長圓鼻子＋大黑鼻
+    E(-3, -22, 15, 13, '#ffffff');
+    E(9, -17, 12, 7, '#ffffff');
+    E(19, -19, 4.6, 3.6, INK);
+    // 嘴線
+    c.beginPath(); c.moveTo(10, -12.5); c.quadraticCurveTo(15, -11, 19, -14);
+    c.strokeStyle = INK; c.lineWidth = 1.6; c.stroke();
+    // 長黑垂耳（近側，蓋住頭側）
+    E(-13, -18, 5.5, 13.5, INK, 0.1);
+    // 小黑點眼睛
+    dot(1, -26, 1.7);
+    // 紅項圈＋小吊牌
+    c.save(); c.translate(0, -8); c.rotate(0.06);
+    c.fillStyle = '#d23b2e'; c.fillRect(-10, -2.4, 20, 4.8);
+    c.strokeStyle = INK; c.lineWidth = 1.6; c.strokeRect(-10, -2.4, 20, 4.8);
+    c.restore();
+    E(4, -3.5, 2.2, 2.2, '#f1c40f');
+  } else if (type === 'bird') {
+    // 尾羽
+    poly([[-9, 8], [-19, 13 + swing * 2], [-10, 15]], '#f7d038');
+    // 橘色小腳
+    line([[-4, 17], [-4 + swing * 2, 26]], 2.4, '#e67e22');
+    line([[5, 17], [5 - swing * 2, 26]], 2.4, '#e67e22');
+    line([[-7 + swing * 2, 28], [-1 + swing * 2, 28]], 2.4, '#e67e22');
+    line([[2 - swing * 2, 28], [8 - swing * 2, 28]], 2.4, '#e67e22');
+    // 圓身＋頭（一體感）
+    E(0, 4, 13, 15, '#f7d038');
+    E(2, -15, 11.5, 11, '#f7d038');
+    // 頭頂羽毛
+    line([[0, -25], [-3, -31]], 2); line([[3, -25.5], [3, -32]], 2); line([[6, -24.5], [9, -30]], 2);
+    // 翅膀
+    E(-5, 5, 6.5, 10, '#eebd1e', 0.35 + swing * 0.12);
+    // 鳥喙＋眼睛
+    poly([[12, -17], [20, -14.5], [12, -11.5]], '#e67e22');
+    dot(6, -18, 1.7);
+    smile(6, -12, 3);
+  } else if (type === 'yellowBoy') {
+    legs(SKIN, '#6b4423', null);
+    // 黑短褲
+    poly([[-10, 6], [10, 6], [10, 16], [2, 16], [0, 10], [-2, 16], [-10, 16]], '#222222');
+    arms(SKIN, '#f1c40f');
+    // 黃上衣＋黑色鋸齒紋
+    poly([[-11, -9], [11, -9], [11, 8], [-11, 8]], '#f1c40f');
+    line([[-11, 1], [-7, -3], [-3, 1], [1, -3], [5, 1], [9, -3], [11, -1]], 2.2);
+    // 大圓頭＋一撮捲髮
+    E(-13.5, -20, 2.8, 3.4, SKIN); E(13.5, -20, 2.8, 3.4, SKIN);
+    E(0, -21, 14, 13.5, SKIN);
+    c.beginPath(); c.arc(1, -34.5, 3.4, Math.PI * 0.9, Math.PI * 2.15);
+    c.strokeStyle = INK; c.lineWidth = 1.8; c.stroke();
+    dot(-5, -21, 1.5); dot(5, -21, 1.5);
+    smile(0, -16, 3.6);
+  } else if (type === 'blueGirl') {
+    legs(SKIN, '#222222', null);
+    // 黑鮑伯頭後層
+    E(0, -19, 15.5, 15, INK);
+    arms(SKIN, '#3a6fd8');
+    // 藍洋裝
+    poly([[-8, -9], [8, -9], [14, 15], [-14, 15]], '#3a6fd8');
+    line([[-14, 15], [14, 15]], 2);
+    // 臉＋瀏海
+    E(0, -20, 11.5, 11, SKIN);
+    c.beginPath(); c.arc(0, -21, 11.8, Math.PI * 1.05, Math.PI * 1.95);
+    c.quadraticCurveTo(0, -26, -11.8, -21); c.closePath();
+    c.fillStyle = INK; c.fill();
+    dot(-4.5, -20, 1.5); dot(4.5, -20, 1.5);
+    smile(0, -15.5, 3.2);
+    // 小蝴蝶結
+    poly([[7, -31], [13, -34], [13, -27]], '#d23b2e');
+    poly([[7, -31], [2, -34], [2, -27]], '#d23b2e');
+    dot(7, -31, 1.8);
+  } else if (type === 'stripedBoy') {
+    legs(SKIN, '#6b4423', '#5d6d7e');
+    arms(SKIN, '#e74c3c');
+    // 條紋上衣
+    c.save(); c.beginPath(); c.rect(-11, -9, 22, 22); c.clip();
+    c.fillStyle = '#ffffff'; c.fillRect(-11, -9, 22, 22);
+    c.fillStyle = '#e74c3c';
+    [-7, -1, 5, 11].forEach(yy => c.fillRect(-11, yy, 22, 3.4));
+    c.restore();
+    c.strokeStyle = INK; c.lineWidth = 1.8; c.strokeRect(-11, -9, 22, 22);
+    // 頭＋金色亂髮
+    E(-13, -20, 2.8, 3.4, SKIN); E(13, -20, 2.8, 3.4, SKIN);
+    E(0, -21, 13.5, 13, SKIN);
+    poly([[-13, -25], [-14, -34], [-8, -29], [-6, -37], [-1, -30], [3, -38], [6, -30], [11, -36], [12, -28], [14, -32], [13, -24], [6, -27], [-6, -27]], '#f1c40f');
+    dot(-5, -20, 1.5); dot(5, -20, 1.5);
+    smile(0, -15.5, 3.6);
+  } else if (type === 'blanketBoy') {
+    legs(SKIN, '#6b4423', '#7a4a21');
+    arms(SKIN, '#7d9b8a');
+    // 上衣
+    poly([[-11, -9], [11, -9], [11, 13], [-11, 13]], '#a8b89a');
+    // 頭＋捲髮
+    E(-13, -20, 2.8, 3.4, SKIN); E(13, -20, 2.8, 3.4, SKIN);
+    E(0, -21, 13.5, 13, SKIN);
+    [[-9, -30], [-3, -33], [4, -33], [10, -29], [-12, -24], [12, -23]].forEach(([hx, hy]) => E(hx, hy, 4.6, 4.2, '#3b2f2f'));
+    dot(-5, -20, 1.5); dot(5, -20, 1.5);
+    smile(-2, -15.5, 3);
+    // 藍色小毯子（抱在身前）＋手
+    poly([[2, -4], [15, -1], [13, 20], [3, 17]], '#7fb3d9');
+    line([[5, 1], [13, 3]], 1.4); line([[5, 8], [13.5, 10]], 1.4);
+    E(4, 2, 3.2, 3.2, SKIN);
+  }
+  c.restore();
+}
 function drawPreview() {
   const pv = $('preview'); const pc = pv.getContext('2d');
   if (!pc) return;
@@ -509,7 +708,7 @@ function openRoomModal() { renderRooms(); openModal('roomModal'); }
 function connect() {
   const proto = location.protocol === 'https:' ? 'wss:' : 'ws:';
   ws = new WebSocket(proto + '//' + location.host);
-  ws.onopen = () => { $('statusLine').textContent = '已連線，正在加入…'; send({ type: 'join', name: myName, color: picked.color, hair: picked.hair, shirt: picked.shirt, hat: picked.hat, hairStyle: picked.hairStyle, shirtStyle: picked.shirtStyle, accessory: picked.accessory, pants: picked.pants }); };
+  ws.onopen = () => { $('statusLine').textContent = '已連線，正在加入…'; send({ type: 'join', name: myName, color: picked.color, hair: picked.hair, shirt: picked.shirt, hat: picked.hat, hairStyle: picked.hairStyle, shirtStyle: picked.shirtStyle, accessory: picked.accessory, pants: picked.pants, avatarType: picked.avatarType }); };
   ws.onmessage = ev => { let m; try { m = JSON.parse(ev.data); } catch { return; } handleMsg(m); };
   ws.onclose = () => { isAdmin = false; renderAdminUI(); renderBulletin(); $('statusLine').textContent = '連線中斷，請重新整理頁面'; showToast('與伺服器連線中斷，請重新整理'); };
   ws.onerror = () => { $('statusLine').textContent = '連線失敗，請確認伺服器有啟動'; };
