@@ -3,6 +3,7 @@
 // 協定一律是 JSON：{ type, ... }，詳見 README.md
 const http = require('http');
 const fs = require('fs');
+const crypto = require('crypto');
 const path = require('path');
 const WebSocket = require('ws');
 
@@ -31,9 +32,22 @@ let bulletin = SEED_BULLETIN.slice();
 try {
   if (fs.existsSync(DATA_FILE)) {
     const saved = JSON.parse(fs.readFileSync(DATA_FILE, 'utf8'));
-    if (Array.isArray(saved) && saved.length) bulletin = saved.slice(0, BULLETIN_MAX);
+    // 空陣列是合法狀態（公告被管理者刪光），不可復活預設公告。
+    if (Array.isArray(saved)) bulletin = saved.filter((it) => it && typeof it.title === 'string' && typeof it.body === 'string').slice(0, BULLETIN_MAX);
   }
 } catch (e) { console.error('讀取 data.json 失敗，使用預設公告：', e.message); }
+
+// ---------- 管理者（刪除公告）----------
+// 密碼只從環境變數 ADMIN_PASSWORD 讀取，由站長自己在 Render Environment 設定；
+// 未設定時管理者登入停用，沒有任何預設密碼或後門。密碼不回傳前端、不寫 log。
+const ADMIN_PASSWORD = process.env.ADMIN_PASSWORD || '';
+const ADMIN_MAX_FAILS = 5;
+function adminPasswordMatches(input) {
+  // 先雜湊成固定長度再用 timingSafeEqual，長度不同也安全、不洩漏長度。
+  const a = crypto.createHash('sha256').update(String(input)).digest();
+  const b = crypto.createHash('sha256').update(ADMIN_PASSWORD).digest();
+  return crypto.timingSafeEqual(a, b);
+}
 function saveBulletinLocal() {
   try { fs.writeFileSync(DATA_FILE, JSON.stringify(bulletin, null, 2), 'utf8'); }
   catch (e) { console.error('寫入 data.json 失敗：', e.message); }
@@ -75,9 +89,10 @@ async function initBulletin() {
     const data = await res.json();
     if (data && typeof data.result === 'string' && data.result) {
       const saved = JSON.parse(data.result);
-      if (Array.isArray(saved) && saved.length) {
+      if (Array.isArray(saved)) {
+        // 空陣列 [] 是合法狀態（公告被刪光），以空公布欄啟動，不復活預設公告；
+        // 只有外部尚無資料（result null）才走下方初始化。
         bulletin = saved.filter((it) => it && typeof it.title === 'string' && typeof it.body === 'string').slice(0, BULLETIN_MAX);
-        if (!bulletin.length) bulletin = SEED_BULLETIN.slice();
         saveBulletinLocal();
         console.log(`公布欄：已從外部資料庫載入 ${bulletin.length} 則公告`);
         return;
@@ -207,6 +222,8 @@ wss.on('connection', (ws) => {
           x: clamp(360 + Math.random() * 80, 40, WORLD.w - 40),
           y: clamp(260 + Math.random() * 60, 90, WORLD.h - 40),
           dir: 'down', score: 0, lastMegaphone: 0,
+          // 管理者登入狀態只存在這條連線，斷線即失效。
+          isAdmin: false, adminFails: 0,
         };
         players.set(id, me);
         ws.send(JSON.stringify({ type: 'welcome', id, players: allPlayers(), bulletin, ttt: tttPublic(), quiz: quizPublic() }));
@@ -328,6 +345,47 @@ wss.on('connection', (ws) => {
         bulletin = bulletin.slice(0, BULLETIN_MAX);
         saveBulletin();
         broadcast({ type: 'bulletin_new', item });
+        break;
+      }
+      case 'admin_login': {
+        if (me.isAdmin) { ws.send(JSON.stringify({ type: 'admin_ok' })); break; }
+        if (!ADMIN_PASSWORD) {
+          ws.send(JSON.stringify({ type: 'admin_fail', message: '管理者登入尚未啟用：伺服器未設定 ADMIN_PASSWORD，請站長先在 Render Environment 設定後重新部署' }));
+          break;
+        }
+        if (me.adminFails >= ADMIN_MAX_FAILS) {
+          ws.send(JSON.stringify({ type: 'admin_fail', message: '登入失敗次數過多，請重新整理頁面後再試' }));
+          break;
+        }
+        if (adminPasswordMatches(String(msg.password ?? '').slice(0, 512))) {
+          me.isAdmin = true;
+          me.adminFails = 0;
+          ws.send(JSON.stringify({ type: 'admin_ok' }));
+        } else {
+          me.adminFails += 1;
+          const locked = me.adminFails >= ADMIN_MAX_FAILS;
+          const message = locked
+            ? '密碼錯誤，登入失敗次數過多，請重新整理頁面後再試'
+            : `密碼錯誤（還可再試 ${ADMIN_MAX_FAILS - me.adminFails} 次）`;
+          // 失敗加小延遲，減慢猜密碼速度；不記錄輸入內容。
+          setTimeout(() => { if (ws.readyState === WebSocket.OPEN) ws.send(JSON.stringify({ type: 'admin_fail', message })); }, 500);
+        }
+        break;
+      }
+      case 'admin_logout': {
+        me.isAdmin = false;
+        ws.send(JSON.stringify({ type: 'admin_logged_out' }));
+        break;
+      }
+      case 'bulletin_delete': {
+        // 伺服器端檢查管理者身分，不可只靠前端隱藏按鈕。
+        if (!me.isAdmin) { ws.send(JSON.stringify({ type: 'error', message: '只有管理者可以刪除公告，請先登入管理者' })); break; }
+        const id = String(msg.id || '');
+        const idx = bulletin.findIndex((it) => it.id === id);
+        if (idx === -1) { ws.send(JSON.stringify({ type: 'error', message: '找不到這則公告，可能已被刪除' })); break; }
+        bulletin.splice(idx, 1);
+        saveBulletin();
+        broadcast({ type: 'bulletin_deleted', id });
         break;
       }
       case 'ttt_join': {
