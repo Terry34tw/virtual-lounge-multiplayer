@@ -153,7 +153,7 @@ const ALLOWED = {
   shirtStyle: ['tee', 'polo', 'hoodie'],
   accessory: ['none', 'glasses', 'earrings', 'cap', 'beanie', 'headband'],
   pants: ['#2c3e50', '#5d6d7e', '#7a4a21', '#8e44ad', '#c0392b', '#27ae60'],
-  avatarType: ['human', 'beagle', 'bird', 'yellowBoy', 'blueGirl', 'stripedBoy', 'blanketBoy'],
+  avatarType: ['human', 'beagle', 'bird', 'yellowBoy', 'blueGirl', 'stripedBoy', 'blanketBoy', 'orangeCat', 'whiteDog', 'blueMan', 'pinkWoman', 'greyKitten', 'pinkCat'],
 };
 const pickAllowed = (v, list, fallback) => (typeof v === 'string' && list.includes(v) ? v : fallback);
 function publicPlayer(p) {
