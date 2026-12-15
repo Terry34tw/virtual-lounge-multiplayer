@@ -14,8 +14,8 @@
   .card { background: rgba(253,248,238,.97); border: 1px solid rgba(138,90,43,.18); border-radius: 20px; padding: 16px; box-shadow: 0 12px 32px rgba(20,12,6,.35); }
   button { min-height: 44px; min-width: 44px; font-size: 16px; font-weight: 600; padding: 10px 16px; border-radius: 999px; border: 1px solid rgba(93,70,48,.16); background: #8a5a2b; color: #fffaf0; cursor: pointer; box-shadow: 0 4px 12px rgba(74,50,28,.22); transition: transform .12s ease, opacity .12s ease, background .12s ease; }
   button:hover { opacity: .94; } button:active { transform: translateY(1px) scale(.99); box-shadow: 0 2px 6px rgba(74,50,28,.2); } button:disabled { background: #cbbfa8; color: #7a6a55; cursor: not-allowed; box-shadow: none; }
-  select, input[type=text], textarea { font-size: 16px; padding: 10px 14px; border-radius: 12px; border: 1px solid #d8c6a8; background: #fffdf7; color: #43301f; outline: none; }
-  select:focus, input[type=text]:focus, textarea:focus { border-color: #8fa998; box-shadow: 0 0 0 3px rgba(143,169,152,.25); }
+  select, input[type=text], input[type=password], textarea { font-size: 16px; padding: 10px 14px; border-radius: 12px; border: 1px solid #d8c6a8; background: #fffdf7; color: #43301f; outline: none; }
+  select:focus, input[type=text]:focus, input[type=password]:focus, textarea:focus { border-color: #8fa998; box-shadow: 0 0 0 3px rgba(143,169,152,.25); }
   /* 登入畫面（可捲動） */
   #login { text-align: center; overflow-y: auto; flex: 1; min-height: 0; -webkit-overflow-scrolling: touch; touch-action: pan-y; overscroll-behavior: contain; }
   .enterBar { position: sticky; bottom: 0; background: rgba(253,248,238,.96); backdrop-filter: blur(6px); padding: 10px 0 6px; margin-top: 12px; border-top: 1px solid #e6d7bc; }
@@ -64,6 +64,17 @@
   .closeBtn { background: #a98a68; float: right; }
   .ann { border: 1px solid #e6d7bc; border-left: 5px solid #8fa998; padding: 9px 12px; margin: 8px 0; border-radius: 12px; background: #fffdf7; box-shadow: 0 3px 10px rgba(93,70,48,.08); }
   .ann b { display: block; } .ann small { color: #96765a; }
+  .annEmpty { color: #96765a; text-align: center; padding: 18px 12px; }
+  #adminBar { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; margin: 4px 0 10px; }
+  #adminLoginBtn, #adminLogoutBtn, #adminCancel { background: #fffdf7; color: #6b4e32; border-color: #d8c6a8; box-shadow: 0 2px 8px rgba(93,70,48,.12); }
+  #adminForm { display: none; gap: 8px; align-items: center; flex-wrap: wrap; width: 100%; }
+  #adminForm.open { display: flex; }
+  #adminPassword { flex: 1; min-width: 160px; }
+  #adminError { display: none; width: 100%; color: #9a4a32; font-size: 14px; }
+  #adminMode { display: none; gap: 8px; align-items: center; }
+  #adminMode.open { display: flex; }
+  #adminMode .adminBadge { background: #7d9b8a; color: #fffaf0; font-weight: 700; padding: 8px 14px; border-radius: 999px; }
+  .annDelBtn { background: #b56a4e; color: #fffaf0; min-height: 44px; padding: 8px 14px; margin-top: 8px; font-size: 14px; }
   #tttGrid { display: grid; grid-template-columns: repeat(3, 80px); gap: 6px; justify-content: center; margin: 12px 0; }
   #tttGrid button { width: 80px; height: 80px; font-size: 36px; background: #fffdf7; color: #5d4630; border-radius: 14px; }
   .quizOpt { display: block; width: 100%; margin: 6px 0; background: #f7ecd7; color: #5d4630; text-align: left; border-radius: 14px; }
@@ -142,7 +153,18 @@
 
 <div class="modal" id="bulletinModal"><div class="box">
   <button class="closeBtn" data-close="bulletinModal">關閉</button>
-  <h2>📋 公布欄</h2><div id="annList"></div>
+  <h2>📋 公布欄</h2>
+  <div id="adminBar">
+    <button id="adminLoginBtn" type="button">🔑 管理者登入</button>
+    <div id="adminForm">
+      <input id="adminPassword" type="password" placeholder="管理者密碼" autocomplete="current-password">
+      <button id="adminLoginSubmit" type="button">登入</button>
+      <button id="adminCancel" type="button">取消</button>
+      <div id="adminError" role="alert"></div>
+    </div>
+    <div id="adminMode"><span class="adminBadge">管理者模式</span><button id="adminLogoutBtn" type="button">登出</button></div>
+  </div>
+  <div id="annList"></div>
   <h3>張貼新公告</h3>
   <input id="annTitle" type="text" maxlength="40" placeholder="標題" style="width:100%;padding:8px;margin-bottom:6px">
   <textarea id="annBody" maxlength="200" placeholder="內容" style="width:100%;padding:8px;height:70px"></textarea>
@@ -460,6 +482,7 @@ let lastMoveSent = 0, lastDir = 'down';
 let notes = [];
 const myRooms = new Map();
 let activeRoomId = null, pendingRoomId = null, selectedPlayerId = null, pendingInviteTarget = null;
+let isAdmin = false;
 
 function renderRooms() {
   const tabs = $('roomTabs'); if (!tabs) return;
@@ -488,7 +511,7 @@ function connect() {
   ws = new WebSocket(proto + '//' + location.host);
   ws.onopen = () => { $('statusLine').textContent = '已連線，正在加入…'; send({ type: 'join', name: myName, color: picked.color, hair: picked.hair, shirt: picked.shirt, hat: picked.hat, hairStyle: picked.hairStyle, shirtStyle: picked.shirtStyle, accessory: picked.accessory, pants: picked.pants }); };
   ws.onmessage = ev => { let m; try { m = JSON.parse(ev.data); } catch { return; } handleMsg(m); };
-  ws.onclose = () => { $('statusLine').textContent = '連線中斷，請重新整理頁面'; showToast('與伺服器連線中斷，請重新整理'); };
+  ws.onclose = () => { isAdmin = false; renderAdminUI(); renderBulletin(); $('statusLine').textContent = '連線中斷，請重新整理頁面'; showToast('與伺服器連線中斷，請重新整理'); };
   ws.onerror = () => { $('statusLine').textContent = '連線失敗，請確認伺服器有啟動'; };
 }
 function send(o) { if (ws && ws.readyState === WebSocket.OPEN) ws.send(JSON.stringify(o)); }
@@ -569,6 +592,10 @@ function handleMsg(m) {
       showBanner(`🆘 ${m.fromName} 需要協助！${who}`, true); addChat('🆘 ' + m.fromName, '需要協助！'); break;
     }
     case 'bulletin_new': bulletin.unshift(m.item); renderBulletin(); break;
+    case 'bulletin_deleted': bulletin = bulletin.filter(a => a.id !== m.id); renderBulletin(); break;
+    case 'admin_ok': isAdmin = true; $('adminPassword').value = ''; $('adminError').style.display = 'none'; renderAdminUI(); renderBulletin(); showToast('已登入管理者模式'); break;
+    case 'admin_fail': { const e = $('adminError'); e.textContent = m.message || '登入失敗'; e.style.display = 'block'; break; }
+    case 'admin_logged_out': isAdmin = false; renderAdminUI(); renderBulletin(); showToast('已登出管理者模式'); break;
     case 'ttt': tttState = m.state; renderTTT(); break;
     case 'quiz': quizState = m.state; renderQuiz(); break;
     case 'quiz_result': $('quizResult').textContent = m.correct ? `✅ 答對了！目前分數 ${m.score}` : `❌ 答錯了，正確答案是 ${m.answer}。目前分數 ${m.score}`; break;
@@ -1008,10 +1035,31 @@ $('megaBtn').onclick = () => openModal('megaModal');
 $('helpBtn').onclick = () => { send({ type: 'help' }); showToast('已發出求助，正在通知最近的玩家'); };
 $('chatToggle').onclick = () => $('chatPanel').classList.toggle('collapsed');
 if (window.innerWidth <= 640) $('chatPanel').classList.add('collapsed');
+function renderAdminUI() {
+  $('adminLoginBtn').style.display = isAdmin ? 'none' : '';
+  if (isAdmin) $('adminForm').classList.remove('open');
+  $('adminMode').classList.toggle('open', isAdmin);
+}
 function renderBulletin() {
   const el = $('annList'); el.innerHTML = '';
-  bulletin.forEach(a => { const d = document.createElement('div'); d.className = 'ann'; d.innerHTML = `<b></b><small></small><div></div>`; d.querySelector('b').textContent = a.title; d.querySelector('small').textContent = `${a.author}・${a.time}`; d.querySelector('div').textContent = a.body; el.appendChild(d); });
+  if (!bulletin.length) { const d = document.createElement('div'); d.className = 'annEmpty'; d.textContent = '目前沒有公告'; el.appendChild(d); return; }
+  bulletin.forEach(a => {
+    const d = document.createElement('div'); d.className = 'ann'; d.innerHTML = `<b></b><small></small><div></div>`;
+    d.querySelector('b').textContent = a.title; d.querySelector('small').textContent = `${a.author}・${a.time}`; d.querySelector('div').textContent = a.body;
+    if (isAdmin) {
+      const del = document.createElement('button'); del.type = 'button'; del.className = 'annDelBtn'; del.textContent = '🗑 刪除這則公告';
+      del.onclick = () => { if (confirm(`確定要刪除公告「${a.title}」嗎？刪除後無法復原。`)) send({ type: 'bulletin_delete', id: a.id }); };
+      d.appendChild(del);
+    }
+    el.appendChild(d);
+  });
 }
+$('adminLoginBtn').onclick = () => { $('adminForm').classList.add('open'); $('adminError').style.display = 'none'; $('adminPassword').focus(); };
+$('adminCancel').onclick = () => { $('adminForm').classList.remove('open'); $('adminPassword').value = ''; $('adminError').style.display = 'none'; };
+function submitAdminLogin() { send({ type: 'admin_login', password: $('adminPassword').value }); }
+$('adminLoginSubmit').onclick = submitAdminLogin;
+$('adminPassword').addEventListener('keydown', e => { if (e.key === 'Enter') submitAdminLogin(); });
+$('adminLogoutBtn').onclick = () => send({ type: 'admin_logout' });
 $('annPost').onclick = () => { const title = $('annTitle').value.trim(), body = $('annBody').value.trim(); if (!title || !body) { showToast('標題和內容都要填寫'); return; } send({ type: 'bulletin_post', title, body }); $('annTitle').value = ''; $('annBody').value = ''; showToast('公告已張貼'); };
 $('megaSend').onclick = () => { const text = $('megaInput').value.trim(); if (!text) { showToast('請輸入廣播內容'); return; } send({ type: 'megaphone', text }); $('megaInput').value = ''; closeModal('megaModal'); };
 $('chatSend').onclick = sendChat;
