@@ -11,6 +11,8 @@ const PORT = Number(process.env.PORT || 3000);
 const CLIENT_DIR = path.join(__dirname, '..', 'client');
 const DATA_FILE = path.join(__dirname, 'data.json');
 const WORLD = { w: 800, h: 560 };
+// 立體背景的地板可走範圍，與前端 WALK 一致（避開後牆/櫃台）
+const WALK = { minX: 70, maxX: 730, minY: 205, maxY: 515 };
 const clamp = (v, lo, hi) => Math.max(lo, Math.min(hi, v));
 
 // ---------- 公布欄：外部 Redis（Upstash REST）長期保存 + data.json 備份 ----------
@@ -222,8 +224,8 @@ wss.on('connection', (ws) => {
           pants: pickAllowed(msg.pants, ALLOWED.pants, '#2c3e50'),
           // 漫畫造型（舊客戶端沒送時預設一般人物；不合法值一律 human）
           avatarType: pickAllowed(msg.avatarType, ALLOWED.avatarType, 'human'),
-          x: clamp(360 + Math.random() * 80, 40, WORLD.w - 40),
-          y: clamp(260 + Math.random() * 60, 90, WORLD.h - 40),
+          x: clamp(360 + Math.random() * 80, WALK.minX, WALK.maxX),
+          y: clamp(330 + Math.random() * 60, WALK.minY, WALK.maxY),
           dir: 'down', score: 0, lastMegaphone: 0,
           // 管理者登入狀態只存在這條連線，斷線即失效。
           isAdmin: false, adminFails: 0,
@@ -235,8 +237,8 @@ wss.on('connection', (ws) => {
         break;
       }
       case 'move': {
-        me.x = clamp(Number(msg.x) || me.x, 24, WORLD.w - 24);
-        me.y = clamp(Number(msg.y) || me.y, 76, WORLD.h - 24);
+        me.x = clamp(Number(msg.x) || me.x, WALK.minX, WALK.maxX);
+        me.y = clamp(Number(msg.y) || me.y, WALK.minY, WALK.maxY);
         if (['up','down','left','right'].includes(msg.dir)) me.dir = msg.dir;
         broadcast({ type: 'player_moved', id: me.id, x: me.x, y: me.y, dir: me.dir }, me.id);
         break;
